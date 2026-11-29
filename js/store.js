@@ -1,0 +1,383 @@
+/* IronWorks Fitness Club — shared data layer
+   Used by the landing page and the gym app dashboard: one store, so a
+   member who joins in the app shows up in the member count, the
+   check-in list and this month's revenue at once.
+
+   Storage: localStorage on this device (key ironworks-v1).
+   Membership logic is pure and unit tested (test/logic.test.js). */
+
+'use strict';
+
+/* ================= Plans ================= */
+
+var PLANS = [
+  { id: 'monthly', name: 'Monthly', price: 3000, months: 1, blurb: 'Pay as you go, cancel any time.' },
+  { id: 'quarterly', name: 'Quarterly', price: 8000, months: 3, blurb: 'Three months, a steady routine.' },
+  { id: 'annual', name: 'Annual', price: 25000, months: 12, blurb: 'The full year, the best monthly rate.' }
+];
+
+function planById(id) {
+  return PLANS.find(function (p) { return p.id === id; }) || null;
+}
+
+/* ================= Trainers ================= */
+
+var TRAINERS = [
+  { id: 't-ahmed', name: 'Ahmed Raza', speciality: 'Strength & powerlifting', years: 8, photo: 'assets/trainer-ahmed.jpg' },
+  { id: 't-fatima', name: 'Fatima Noor', speciality: 'HIIT & conditioning', years: 6, photo: 'assets/trainer-fatima.jpg' },
+  { id: 't-bilal', name: 'Bilal Hussain', speciality: 'Bodybuilding & nutrition', years: 7, photo: 'assets/trainer-bilal.jpg' }
+];
+
+function trainerById(id) {
+  return TRAINERS.find(function (t) { return t.id === id; }) || null;
+}
+
+/* ================= Classes ================= */
+
+var CLASSES = [
+  { id: 'c-strength', name: 'Strength Foundations', trainerId: 't-ahmed', days: 'Mon / Wed / Fri', time: '07:00', cap: 16, photo: 'assets/class-strength.jpg', desc: 'Barbell basics, taught properly: squat, bench, deadlift.' },
+  { id: 'c-cardio', name: 'Cardio Burn', trainerId: 't-fatima', days: 'Tue / Thu', time: '07:00', cap: 20, photo: 'assets/class-cardio.jpg', desc: 'Forty-five minutes of steady work that leaves you buzzing.' },
+  { id: 'c-hiit', name: 'HIIT Blast', trainerId: 't-fatima', days: 'Mon / Wed / Fri', time: '18:00', cap: 14, photo: 'assets/class-hiit.jpg', desc: 'Short, sharp intervals. Hard while it lasts, done in 30 minutes.' },
+  { id: 'c-ladies', name: 'Ladies Morning Batch', trainerId: 't-fatima', days: 'Mon–Sat', time: '09:00', cap: 18, photo: 'assets/class-cardio.jpg', desc: 'A women-only morning batch, coached by Fatima.' },
+  { id: 'c-power', name: 'Powerlifting Club', trainerId: 't-ahmed', days: 'Saturday', time: '17:00', cap: 12, photo: 'assets/class-strength.jpg', desc: 'For lifters chasing a bigger total, under Ahmed\'s eye.' },
+  { id: 'c-yoga', name: 'Yoga & Mobility', trainerId: 't-bilal', days: 'Sunday', time: '08:00', cap: 20, photo: 'assets/class-hiit.jpg', desc: 'Stretch, breathe and move well — the session your joints want.' }
+];
+
+function classById(id) {
+  return CLASSES.find(function (c) { return c.id === id; }) || null;
+}
+
+/* ================= Dates ================= */
+
+function parseDate(s) { return new Date(s + 'T00:00:00'); }
+
+function fmtDate(d) {
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+function todayStr() {
+  return fmtDate(new Date());
+}
+
+function addDaysStr(dateStr, n) {
+  var d = parseDate(dateStr);
+  d.setDate(d.getDate() + n);
+  return fmtDate(d);
+}
+
+/* Add whole calendar months, clamping to the last day of the target
+   month (31 Jan + 1 month = 28 Feb, not 3 Mar). */
+function addMonthsStr(dateStr, months) {
+  var d = parseDate(dateStr);
+  var day = d.getDate();
+  var targetMonth = d.getMonth() + months;
+  var targetYear = d.getFullYear() + Math.floor(targetMonth / 12);
+  targetMonth = ((targetMonth % 12) + 12) % 12;
+  var lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+  return fmtDate(new Date(targetYear, targetMonth, Math.min(day, lastDay)));
+}
+
+/* Whole days from a to b (negative when b is before a). */
+function daysBetween(a, b) {
+  return Math.round((parseDate(b) - parseDate(a)) / 86400000);
+}
+
+function timeNowStr() {
+  var d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function formatRs(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+
+/* ================= Pure logic (unit-tested) ================= */
+
+/* Days left on a membership. Negative means expired. */
+function daysLeft(m, today) {
+  return daysBetween(today || todayStr(), m.endDate);
+}
+
+/* 'active' | 'expiring' (7 or fewer days left) | 'expired'. */
+function memberStatus(m, today) {
+  var left = daysLeft(m, today);
+  if (left < 0) return 'expired';
+  if (left <= 7) return 'expiring';
+  return 'active';
+}
+
+function memberById(members, id) {
+  return members.find(function (m) { return m.id === id; }) || null;
+}
+
+function nextMemberId(members) {
+  var max = 1000;
+  members.forEach(function (m) {
+    var n = parseInt(String(m.id).replace('IW-', ''), 10);
+    if (isFinite(n) && n > max) max = n;
+  });
+  return 'IW-' + (max + 1);
+}
+
+/* Add a member. Join date is today; end date is join + plan months.
+   Returns { members, member } — the original array is untouched. */
+function addMember(members, input, today) {
+  var day = today || todayStr();
+  var plan = planById(input.planId);
+  if (!plan) return { members: members.slice(), member: null };
+  var member = {
+    id: nextMemberId(members),
+    name: String(input.name || '').trim(),
+    phone: String(input.phone || '').trim(),
+    planId: plan.id,
+    joinDate: day,
+    endDate: addMonthsStr(day, plan.months)
+  };
+  return { members: members.concat([member]), member: member };
+}
+
+/* Renew a membership by its plan length. An active member extends
+   from their current end date; an expired one restarts from today. */
+function renewMember(members, id, today) {
+  var day = today || todayStr();
+  return members.map(function (m) {
+    if (m.id !== id) return m;
+    var plan = planById(m.planId);
+    if (!plan) return m;
+    var base = memberStatus(m, day) === 'expired' ? day : m.endDate;
+    return Object.assign({}, m, { endDate: addMonthsStr(base, plan.months) });
+  });
+}
+
+function removeMember(members, id) {
+  return members.filter(function (m) { return m.id !== id; });
+}
+
+/* ---- Check-ins ---- */
+
+function hasCheckedIn(checkIns, memberId, date) {
+  return checkIns.some(function (c) { return c.memberId === memberId && c.date === date; });
+}
+
+/* One check-in per member per day. Returns { checkIns, ok }. */
+function checkIn(checkIns, memberId, date, time) {
+  if (hasCheckedIn(checkIns, memberId, date)) return { checkIns: checkIns.slice(), ok: false };
+  var next = checkIns.concat([{
+    id: 'ci-' + memberId + '-' + date,
+    memberId: memberId, date: date, time: time || '08:00'
+  }]);
+  return { checkIns: next, ok: true };
+}
+
+function checkInsForDate(checkIns, date) {
+  return checkIns.filter(function (c) { return c.date === date; });
+}
+
+function todayCheckIns(checkIns, today) {
+  return checkInsForDate(checkIns, today || todayStr()).length;
+}
+
+/* Check-ins over the last 7 days including today. */
+function weekCheckIns(checkIns, today) {
+  var day = today || todayStr();
+  var count = 0;
+  for (var d = 0; d < 7; d++) {
+    count += checkInsForDate(checkIns, addDaysStr(day, -d)).length;
+  }
+  return count;
+}
+
+/* ---- Payments ---- */
+
+/* Payments in a calendar month ('YYYY-MM'). */
+function monthRevenue(payments, ym) {
+  return payments
+    .filter(function (p) { return String(p.date).slice(0, 7) === ym; })
+    .reduce(function (s, p) { return s + (p.amount || 0); }, 0);
+}
+
+function monthPayments(payments, ym) {
+  return payments.filter(function (p) { return String(p.date).slice(0, 7) === ym; });
+}
+
+function recordPayment(payments, p) {
+  var next = payments.slice();
+  next.push({
+    id: 'py-' + Date.now().toString(36) + '-' + next.length,
+    memberId: p.memberId, date: p.date, amount: Math.max(0, Math.round(Number(p.amount) || 0)),
+    method: p.method || 'cash'
+  });
+  return next;
+}
+
+/* ---- Class bookings ---- */
+
+function classBookings(bookings, classId) {
+  return bookings.filter(function (b) { return b.classId === classId; });
+}
+
+function spotsLeft(cls, bookings) {
+  return Math.max(0, cls.cap - classBookings(bookings, cls.id).length);
+}
+
+/* Book a member into a class. Capacity is enforced and a member
+   cannot book the same class twice. Returns { bookings, ok, reason }. */
+function bookClass(bookings, cls, memberId) {
+  if (!cls) return { bookings: bookings.slice(), ok: false, reason: 'no-class' };
+  if (bookings.some(function (b) { return b.classId === cls.id && b.memberId === memberId; })) {
+    return { bookings: bookings.slice(), ok: false, reason: 'already-booked' };
+  }
+  if (classBookings(bookings, cls.id).length >= cls.cap) {
+    return { bookings: bookings.slice(), ok: false, reason: 'full' };
+  }
+  var next = bookings.concat([{ id: 'bk-' + cls.id + '-' + memberId, classId: cls.id, memberId: memberId }]);
+  return { bookings: next, ok: true, reason: null };
+}
+
+function cancelBooking(bookings, bookingId) {
+  return bookings.filter(function (b) { return b.id !== bookingId; });
+}
+
+/* ================= State ================= */
+
+var STORE_KEY = 'ironworks-v1';
+
+/* 36 members, realistic Sahiwal names. [name, phone, planId, days since joining]
+   Join dates are spread over the last 12 months so the list shows all
+   three statuses: 26 active, 3 expiring soon, 7 expired. */
+var SEED_MEMBERS = [
+  ['Ahmed Khan', '0321-4567890', 'monthly', 12],
+  ['Fatima Zahra', '0333-2345678', 'quarterly', 20],
+  ['Bilal Ahmed', '0300-9876543', 'annual', 45],
+  ['Ayesha Siddiqui', '0345-1122334', 'monthly', 26],
+  ['Usman Tariq', '0322-7654321', 'quarterly', 40],
+  ['Hassan Raza', '0331-9988776', 'annual', 90],
+  ['Maryam Nawaz', '0301-2233445', 'monthly', 55],
+  ['Zain Malik', '0323-6677889', 'quarterly', 70],
+  ['Sana Iqbal', '0344-5544332', 'annual', 120],
+  ['Ali Nawaz', '0312-3456789', 'monthly', 8],
+  ['Hira Shah', '0335-6789012', 'quarterly', 15],
+  ['Danish Iqbal', '0302-4567891', 'annual', 200],
+  ['Noor Fatima', '0324-7890123', 'monthly', 33],
+  ['Hamza Yousuf', '0336-8901234', 'quarterly', 85],
+  ['Rabia Anwar', '0313-5678901', 'annual', 300],
+  ['Fahad Mirza', '0346-1234567', 'monthly', 5],
+  ['Iqra Batool', '0325-2345678', 'quarterly', 60],
+  ['Umar Farooq', '0304-3456789', 'annual', 150],
+  ['Amina Khalid', '0332-4567890', 'monthly', 48],
+  ['Shahid Mehmood', '0314-6789012', 'quarterly', 100],
+  ['Nimra Saleem', '0347-7890123', 'annual', 240],
+  ['Waqar Younis', '0326-8901234', 'monthly', 18],
+  ['Sajal Hussain', '0334-9012345', 'quarterly', 30],
+  ['Imran Sheikh', '0305-0123456', 'annual', 350],
+  ['Mahnoor Asif', '0327-1234567', 'monthly', 65],
+  ['Talha Javed', '0337-2345678', 'quarterly', 50],
+  ['Zainab Qureshi', '0315-3456789', 'annual', 180],
+  ['Arslan Butt', '0348-4567890', 'monthly', 22],
+  ['Kiran Akhtar', '0328-5678901', 'quarterly', 88],
+  ['Saad Rafique', '0338-6789012', 'annual', 270],
+  ['Farah Naz', '0306-7890123', 'monthly', 3],
+  ['Bilal Aslam', '0329-8901234', 'quarterly', 110],
+  ['Hina Tariq', '0339-9012345', 'annual', 320],
+  ['Awais Raza', '0316-0123456', 'monthly', 38],
+  ['Laiba Khan', '0349-1234567', 'quarterly', 12],
+  ['Naveed Akhtar', '0307-2345678', 'annual', 75]
+];
+
+var PAYMENT_METHODS = ['cash', 'JazzCash', 'bank transfer'];
+
+function seedState() {
+  var today = todayStr();
+
+  var members = SEED_MEMBERS.map(function (row, i) {
+    var plan = planById(row[2]);
+    var joinDate = addDaysStr(today, -row[3]);
+    return {
+      id: 'IW-' + (1001 + i),
+      name: row[0], phone: row[1], planId: plan.id,
+      joinDate: joinDate, endDate: addMonthsStr(joinDate, plan.months)
+    };
+  });
+
+  /* One payment per member, taken when they joined. */
+  var payments = members.map(function (m, i) {
+    return {
+      id: 'py-seed-' + m.id,
+      memberId: m.id, date: m.joinDate,
+      amount: planById(m.planId).price,
+      method: PAYMENT_METHODS[i % PAYMENT_METHODS.length]
+    };
+  });
+
+  /* Check-ins for the past 7 days: member i checks in on day d
+     (0 = today) when (i + d) % 3 === 0. That is 84 check-ins a week,
+     12 of them today — both numbers are computed, never typed. */
+  var checkIns = [];
+  for (var d = 6; d >= 0; d--) {
+    var date = addDaysStr(today, -d);
+    members.forEach(function (m, i) {
+      if ((i + d) % 3 === 0) {
+        checkIns.push({ id: 'ci-' + m.id + '-' + date, memberId: m.id, date: date, time: '07:30' });
+      }
+    });
+  }
+
+  /* A couple of standing bookings in every class, so spots left
+     varies across the timetable. */
+  var bookings = [];
+  members.slice(0, 12).forEach(function (m, i) {
+    var cls = CLASSES[i % CLASSES.length];
+    bookings.push({ id: 'bk-' + cls.id + '-' + m.id, classId: cls.id, memberId: m.id });
+  });
+
+  return {
+    members: members,
+    payments: payments,
+    checkIns: checkIns,
+    bookings: bookings,
+    settings: {
+      name: 'IronWorks Fitness Club', city: 'Sahiwal', area: 'Jail Road, Sahiwal',
+      phone: '0321-5550140', open: '06:00', close: '22:00'
+    }
+  };
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && Array.isArray(s.members) && Array.isArray(s.payments) &&
+          Array.isArray(s.checkIns) && Array.isArray(s.bookings)) {
+        if (!s.settings) s.settings = seedState().settings;
+        return s;
+      }
+    }
+  } catch (e) { /* fall through to seed */ }
+  return seedState();
+}
+
+function saveState(state) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full/blocked */ }
+}
+
+/* Node export for the logic tests; harmless in the browser. */
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    PLANS: PLANS, TRAINERS: TRAINERS, CLASSES: CLASSES,
+    PAYMENT_METHODS: PAYMENT_METHODS, STORE_KEY: STORE_KEY,
+    planById: planById, trainerById: trainerById, classById: classById,
+    parseDate: parseDate, fmtDate: fmtDate, todayStr: todayStr,
+    addDaysStr: addDaysStr, addMonthsStr: addMonthsStr, daysBetween: daysBetween,
+    timeNowStr: timeNowStr, formatRs: formatRs,
+    daysLeft: daysLeft, memberStatus: memberStatus,
+    memberById: memberById, nextMemberId: nextMemberId,
+    addMember: addMember, renewMember: renewMember, removeMember: removeMember,
+    hasCheckedIn: hasCheckedIn, checkIn: checkIn,
+    checkInsForDate: checkInsForDate, todayCheckIns: todayCheckIns, weekCheckIns: weekCheckIns,
+    monthRevenue: monthRevenue, monthPayments: monthPayments, recordPayment: recordPayment,
+    classBookings: classBookings, spotsLeft: spotsLeft,
+    bookClass: bookClass, cancelBooking: cancelBooking,
+    seedState: seedState, loadState: loadState, saveState: saveState
+  };
+}

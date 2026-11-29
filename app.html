@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym app — IronWorks Fitness Club, Sahiwal</title>
+<meta name="description" content="IronWorks Fitness Club gym app: members, check-in, classes and payments.">
+<link rel="stylesheet" href="css/main.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">IW</span>
+      <span><b>IronWorks</b><span>Fitness Club · Sahiwal</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Back to the site</a>
+    </div>
+  </div>
+</nav>
+
+<main class="section" style="padding-top: 2rem">
+  <div class="wrap">
+    <div class="app-head">
+      <div>
+        <p class="eyebrow">Gym app</p>
+        <h1 style="font-size: clamp(2rem, 4vw, 2.8rem)">Today at IronWorks</h1>
+        <p class="lede">Members, check-in, classes and payments — all on this device.</p>
+      </div>
+      <p class="muted" id="app-date"></p>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b id="k-active">—</b><span>active members</span></div>
+      <div class="kpi"><b id="k-today">—</b><span>checked in today</span></div>
+      <div class="kpi"><b id="k-revenue">—</b><span>revenue this month</span></div>
+      <div class="kpi"><b id="k-expiring">—</b><span>memberships expiring soon</span></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" data-tab="members" role="tab">Members</button>
+      <button type="button" class="tab" data-tab="checkin" role="tab">Check-in</button>
+      <button type="button" class="tab" data-tab="classes" role="tab">Classes</button>
+      <button type="button" class="tab" data-tab="payments" role="tab">Payments</button>
+    </div>
+
+    <!-- Members -->
+    <div data-panel="members">
+      <div class="panel" style="margin-bottom: 18px">
+        <h2 style="font-size: 1.4rem">Add a member</h2>
+        <form id="add-member-form">
+          <div class="form-row-3">
+            <div class="field">
+              <label for="new-name">Full name</label>
+              <input id="new-name" type="text" autocomplete="off" placeholder="e.g. Ahmed Khan">
+            </div>
+            <div class="field">
+              <label for="new-phone">Phone</label>
+              <input id="new-phone" type="tel" autocomplete="off" placeholder="e.g. 0321-4567890">
+            </div>
+            <div class="field">
+              <label for="new-plan">Plan</label>
+              <select id="new-plan">
+                <option value="monthly">Monthly — Rs 3,000</option>
+                <option value="quarterly">Quarterly — Rs 8,000</option>
+                <option value="annual">Annual — Rs 25,000</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="new-method">Payment method</label>
+              <select id="new-method">
+                <option value="cash">Cash</option>
+                <option value="JazzCash">JazzCash</option>
+                <option value="bank transfer">Bank transfer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-accent">Add member &amp; take payment</button>
+            </div>
+          </div>
+          <p class="hint">Joining takes the plan price at once, and the membership runs from today.</p>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="field" style="margin-bottom: 12px">
+          <label for="member-search">Search members</label>
+          <input id="member-search" type="search" autocomplete="off" placeholder="Name, member ID or phone…">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Phone</th><th>Plan</th><th>Joined</th><th>Ends</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="members-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-in -->
+    <div data-panel="checkin" style="display:none">
+      <div class="panel" style="margin-bottom: 18px">
+        <h2 style="font-size: 1.4rem">Check in a member</h2>
+        <div class="field">
+          <label for="checkin-search">Find a member</label>
+          <input id="checkin-search" type="search" autocomplete="off" placeholder="Name or member ID…">
+        </div>
+        <div id="checkin-list"></div>
+      </div>
+      <div class="panel">
+        <h2 style="font-size: 1.4rem">Checked in today <span class="muted small" id="today-count"></span></h2>
+        <div id="today-checkins"></div>
+      </div>
+    </div>
+
+    <!-- Classes -->
+    <div data-panel="classes" style="display:none">
+      <p class="lede" style="margin-bottom: 1rem">Six classes a week. Book a member into a class — capacity is enforced, and nobody can book the same class twice.</p>
+      <div id="classes-list"></div>
+    </div>
+
+    <!-- Payments -->
+    <div data-panel="payments" style="display:none">
+      <div class="panel" style="margin-bottom: 18px">
+        <h2 style="font-size: 1.4rem">Record a payment</h2>
+        <form id="pay-form">
+          <div class="form-row-3">
+            <div class="field">
+              <label for="pay-member">Member</label>
+              <select id="pay-member"></select>
+            </div>
+            <div class="field">
+              <label for="pay-amount">Amount (Rs)</label>
+              <input id="pay-amount" type="number" min="1" step="1">
+            </div>
+            <div class="field">
+              <label for="pay-method">Method</label>
+              <select id="pay-method">
+                <option value="cash">Cash</option>
+                <option value="JazzCash">JazzCash</option>
+                <option value="bank transfer">Bank transfer</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-accent">Record payment</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="app-head">
+          <h2 style="font-size: 1.4rem">Payments — <span id="payments-month"></span></h2>
+          <p><b id="payments-total">—</b> <span class="muted">taken this month</span></p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Member</th><th>Plan</th><th>Amount</th><th>Method</th></tr>
+            </thead>
+            <tbody id="payments-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h3>IronWorks Fitness Club</h3>
+      <p>Jail Road, Sahiwal, Punjab<br>Mon–Sat 06:00–22:00 · Sun 08:00–12:00<br>0321-5550140</p>
+    </div>
+    <div>
+      <h3>Good to know</h3>
+      <p>Everything on this page saves to this device.<br>Renewing a membership takes the plan price in cash at the desk.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/store.js"></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
