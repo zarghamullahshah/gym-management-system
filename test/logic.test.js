@@ -1,0 +1,221 @@
+/* IronWorks Fitness Club — unit tests for the membership logic (node --test).
+   All dates are fixed (2026-11-30 is "today" in the fixtures) so the
+   suite never depends on the day it runs. */
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const S = require('../js/store.js');
+
+const TODAY = '2026-11-30';
+
+function member(id, planId, endDate) {
+  return { id, name: 'Test Member', phone: '0321-0000000', planId, joinDate: '2026-11-01', endDate };
+}
+
+test('planById returns the three plans with the right prices', () => {
+  assert.equal(S.planById('monthly').price, 3000);
+  assert.equal(S.planById('monthly').months, 1);
+  assert.equal(S.planById('quarterly').price, 8000);
+  assert.equal(S.planById('quarterly').months, 3);
+  assert.equal(S.planById('annual').price, 25000);
+  assert.equal(S.planById('annual').months, 12);
+  assert.equal(S.planById('bogus'), null);
+});
+
+test('member status: active, expiring at 7 days, expiring today, expired yesterday', () => {
+  assert.equal(S.memberStatus(member('IW-1', 'monthly', '2026-12-20'), TODAY), 'active');
+  assert.equal(S.memberStatus(member('IW-1', 'monthly', '2026-12-07'), TODAY), 'expiring'); // exactly 7 days left
+  assert.equal(S.memberStatus(member('IW-1', 'monthly', '2026-12-01'), TODAY), 'expiring'); // 1 day left
+  assert.equal(S.memberStatus(member('IW-1', 'monthly', '2026-11-30'), TODAY), 'expiring'); // last day, 0 left
+  assert.equal(S.memberStatus(member('IW-1', 'monthly', '2026-11-29'), TODAY), 'expired'); // 1 day past
+  assert.equal(S.memberStatus(member('IW-1', 'monthly', '2026-10-01'), TODAY), 'expired');
+});
+
+test('daysLeft counts whole days and goes negative after expiry', () => {
+  assert.equal(S.daysLeft(member('IW-1', 'monthly', '2026-12-07'), TODAY), 7);
+  assert.equal(S.daysLeft(member('IW-1', 'monthly', '2026-11-30'), TODAY), 0);
+  assert.equal(S.daysLeft(member('IW-1', 'monthly', '2026-11-29'), TODAY), -1);
+  assert.equal(S.daysLeft(member('IW-1', 'monthly', '2026-12-31'), TODAY), 31);
+});
+
+test('addMonthsStr rolls over month end and year end', () => {
+  assert.equal(S.addMonthsStr('2026-01-31', 1), '2026-02-28'); // clamped, not 3 Mar
+  assert.equal(S.addMonthsStr('2026-11-30', 1), '2026-12-30');
+  assert.equal(S.addMonthsStr('2026-11-30', 3), '2027-02-28');
+  assert.equal(S.addMonthsStr('2026-12-15', 1), '2027-01-15');
+  assert.equal(S.addMonthsStr('2026-02-28', 12), '2027-02-28');
+});
+
+test('addDaysStr rolls over month end', () => {
+  assert.equal(S.addDaysStr('2026-11-30', 1), '2026-12-01');
+  assert.equal(S.addDaysStr('2026-11-30', -30), '2026-10-31');
+});
+
+test('addMember assigns the next IW id and the right end date', () => {
+  const members = [member('IW-1001', 'monthly', '2026-12-30')];
+  const res = S.addMember(members, { name: 'New Joiner', phone: '0321-1111111', planId: 'quarterly' }, TODAY);
+  assert.equal(res.member.id, 'IW-1002');
+  assert.equal(res.member.joinDate, TODAY);
+  assert.equal(res.member.endDate, '2027-02-28'); // today + 3 months
+  assert.equal(res.members.length, 2);
+  assert.equal(members.length, 1); // original untouched
+  const annual = S.addMember(res.members, { name: 'Yearly', phone: '0321-2222222', planId: 'annual' }, TODAY);
+  assert.equal(annual.member.id, 'IW-1003');
+  assert.equal(annual.member.endDate, '2027-11-30');
+  assert.equal(S.addMember(members, { name: 'X', phone: '1', planId: 'bogus' }, TODAY).member, null);
+});
+
+test('member ids stay unique across the seed and new joins', () => {
+  const st = S.seedState();
+  const ids = new Set(st.members.map((m) => m.id));
+  assert.equal(ids.size, st.members.length);
+  ids.forEach((id) => assert.match(id, /^IW-\d+$/));
+  const res = S.addMember(st.members, { name: 'Extra', phone: '0321-3333333', planId: 'monthly' }, TODAY);
+  assert.ok(!ids.has(res.member.id));
+  assert.equal(res.member.id, 'IW-1037');
+});
+
+test('renewal extends an active member from the end date, an expired one from today', () => {
+  const members = [
+    member('IW-1001', 'monthly', '2026-12-15'), // active: 15 days left
+    member('IW-1002', 'quarterly', '2026-11-20'), // expired
+  ];
+  const renewed = S.renewMember(members, 'IW-1001', TODAY);
+  assert.equal(renewed.find((m) => m.id === 'IW-1001').endDate, '2027-01-15'); // Dec 15 + 1 month
+  assert.equal(renewed.find((m) => m.id === 'IW-1002').endDate, '2026-11-20'); // untouched
+  const restarted = S.renewMember(members, 'IW-1002', TODAY);
+  assert.equal(restarted.find((m) => m.id === 'IW-1002').endDate, '2027-02-28'); // today + 3 months
+  assert.equal(members[0].endDate, '2026-12-15'); // original untouched
+});
+
+test('check-in allows one per member per day, and again the next day', () => {
+  let checkIns = [];
+  let res = S.checkIn(checkIns, 'IW-1001', '2026-11-30', '07:30');
+  assert.equal(res.ok, true);
+  assert.equal(res.checkIns.length, 1);
+  checkIns = res.checkIns;
+  res = S.checkIn(checkIns, 'IW-1001', '2026-11-30', '18:00');
+  assert.equal(res.ok, false); // same member, same day: refused
+  assert.equal(res.checkIns.length, 1);
+  res = S.checkIn(checkIns, 'IW-1002', '2026-11-30', '07:45');
+  assert.equal(res.ok, true); // a different member is fine
+  res = S.checkIn(res.checkIns, 'IW-1001', '2026-12-01', '07:30');
+  assert.equal(res.ok, true); // next day is fine
+  assert.equal(S.hasCheckedIn(res.checkIns, 'IW-1001', '2026-11-30'), true);
+  assert.equal(S.hasCheckedIn(res.checkIns, 'IW-1001', '2026-12-02'), false);
+});
+
+test('today and week check-in counts cover exactly the right days', () => {
+  const checkIns = [
+    { memberId: 'IW-1001', date: '2026-11-30' },
+    { memberId: 'IW-1002', date: '2026-11-30' },
+    { memberId: 'IW-1001', date: '2026-11-29' },
+    { memberId: 'IW-1003', date: '2026-11-24' }, // 6 days back: inside the week
+    { memberId: 'IW-1004', date: '2026-11-23' }, // 7 days back: outside the week
+  ];
+  assert.equal(S.todayCheckIns(checkIns, TODAY), 2);
+  assert.equal(S.weekCheckIns(checkIns, TODAY), 4);
+  assert.equal(S.todayCheckIns(checkIns, '2026-11-29'), 1);
+});
+
+test('month revenue sums only payments from that calendar month', () => {
+  const payments = [
+    { memberId: 'IW-1001', date: '2026-11-05', amount: 3000, method: 'cash' },
+    { memberId: 'IW-1002', date: '2026-11-20', amount: 8000, method: 'JazzCash' },
+    { memberId: 'IW-1003', date: '2026-10-31', amount: 25000, method: 'bank transfer' },
+    { memberId: 'IW-1004', date: '2026-12-01', amount: 3000, method: 'cash' },
+  ];
+  assert.equal(S.monthRevenue(payments, '2026-11'), 11000);
+  assert.equal(S.monthRevenue(payments, '2026-10'), 25000);
+  assert.equal(S.monthRevenue(payments, '2026-12'), 3000);
+  assert.equal(S.monthRevenue([], '2026-11'), 0);
+  assert.equal(S.monthPayments(payments, '2026-11').length, 2);
+});
+
+test('class booking enforces capacity', () => {
+  const cls = S.classById('c-hiit'); // cap 14
+  let bookings = [];
+  for (let i = 0; i < 14; i++) {
+    const res = S.bookClass(bookings, cls, 'IW-' + (2000 + i));
+    assert.equal(res.ok, true);
+    bookings = res.bookings;
+  }
+  assert.equal(S.spotsLeft(cls, bookings), 0);
+  const full = S.bookClass(bookings, cls, 'IW-2999');
+  assert.equal(full.ok, false);
+  assert.equal(full.reason, 'full');
+  assert.equal(full.bookings.length, 14);
+});
+
+test('a member cannot book the same class twice, but can book another', () => {
+  const hiit = S.classById('c-hiit');
+  const cardio = S.classById('c-cardio');
+  let bookings = [];
+  let res = S.bookClass(bookings, hiit, 'IW-1001');
+  assert.equal(res.ok, true);
+  bookings = res.bookings;
+  res = S.bookClass(bookings, hiit, 'IW-1001');
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, 'already-booked');
+  assert.equal(res.bookings.length, 1);
+  res = S.bookClass(bookings, cardio, 'IW-1001');
+  assert.equal(res.ok, true);
+  assert.equal(S.spotsLeft(hiit, res.bookings), 13);
+});
+
+test('cancelling a booking frees the spot', () => {
+  const cls = S.classById('c-strength');
+  let bookings = [];
+  const res = S.bookClass(bookings, cls, 'IW-1001');
+  bookings = res.bookings;
+  assert.equal(S.spotsLeft(cls, bookings), 15);
+  bookings = S.cancelBooking(bookings, 'bk-c-strength-IW-1001');
+  assert.equal(bookings.length, 0);
+  assert.equal(S.spotsLeft(cls, bookings), 16);
+  assert.equal(S.cancelBooking(bookings, 'bk-nope').length, 0);
+});
+
+test('formatRs uses Pakistani grouping', () => {
+  assert.equal(S.formatRs(3000), 'Rs 3,000');
+  assert.equal(S.formatRs(25000), 'Rs 25,000');
+  assert.equal(S.formatRs(0), 'Rs 0');
+});
+
+test('seed state is consistent: members, plans, payments, check-ins, bookings', () => {
+  const st = S.seedState();
+  /* The seed is generated relative to the day it loads, so "today"
+     for these assertions is the machine date, not a fixture date. */
+  const today = S.todayStr();
+  assert.equal(st.members.length, 36);
+  assert.ok(st.members.every((m) => m.planId && S.planById(m.planId)));
+  assert.ok(st.members.every((m) => m.endDate > m.joinDate));
+  assert.equal(st.payments.length, 36);
+  assert.ok(st.payments.every((p) => p.amount === S.planById(S.memberById(st.members, p.memberId).planId).price));
+  assert.ok(st.payments.every((p) => p.date === S.memberById(st.members, p.memberId).joinDate));
+  /* Statuses vary: some active, some expiring, some expired. */
+  const statuses = st.members.map((m) => S.memberStatus(m, today));
+  assert.ok(statuses.includes('active'));
+  assert.ok(statuses.includes('expiring'));
+  assert.ok(statuses.includes('expired'));
+  /* Check-in seed rule: (i + d) % 3 === 0 over the past 7 days. */
+  assert.equal(S.weekCheckIns(st.checkIns, today), 84);
+  assert.equal(S.todayCheckIns(st.checkIns, today), 12);
+  /* Two standing bookings in every class. */
+  S.CLASSES.forEach((c) => assert.equal(S.classBookings(st.bookings, c.id).length, 2));
+});
+
+/* The landing page shows these numbers as stats, so they are pinned
+   here: if the seed changes, the page must change with it. */
+test('landing stats come from the seed data, not thin air', () => {
+  const st = S.seedState();
+  const today = S.todayStr(); // seed-relative, see the test above
+  assert.equal(st.members.length, 36);
+  assert.equal(S.CLASSES.length, 6);
+  assert.equal(S.TRAINERS.length, 3);
+  assert.equal(S.weekCheckIns(st.checkIns, today), 84);
+  assert.deepEqual(S.PLANS.map((p) => p.price), [3000, 8000, 25000]);
+  assert.equal(S.spotsLeft(S.classById('c-strength'), st.bookings), 14);
+  assert.equal(S.spotsLeft(S.classById('c-cardio'), st.bookings), 18);
+  assert.equal(S.spotsLeft(S.classById('c-hiit'), st.bookings), 12);
+});
