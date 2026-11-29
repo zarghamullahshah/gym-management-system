@@ -1,0 +1,94 @@
+# IronWorks Fitness Club — gym management system
+
+A working gym management system: members, plans, check-ins, classes
+with capacity, and payments, as a self-contained web app. No build
+step, no dependencies — open it and run the front desk.
+
+## What works
+
+- **Landing page** (`index.html`) — full-bleed photo hero, a class
+  marquee, three photo class cards with spots left, three trainer
+  photo cards, three plan cards (Annual highlighted as best value),
+  a story split, a full-bleed equipment band, how it works and a
+  giant-type finale. Every number on the page comes from the seed
+  data (36 members, 6 classes a week, 3 trainers, 84 check-ins this
+  week, 12 checked in today) and is pinned by tests.
+- **Gym app** (`app.html`) — KPIs on top (active members, today's
+  check-ins, this month's revenue, expiring soon) and four tabs:
+  - **Members** — search, table with status pills (active /
+    expiring / expired), add-member form (name, phone, plan, payment
+    method — joining takes the plan price at once), renew (extends
+    the membership and records the payment) and delete.
+  - **Check-in** — find an active member, one-tap check-in (one per
+    member per day), today's check-in list with times.
+  - **Classes** — the six-class week with spots left, book a member
+    in (capacity enforced, no double booking), cancel a booking.
+  - **Payments** — record a payment (member, amount, method), this
+    month's list and total.
+- **Persistence** — everything saves to `localStorage` on the device
+  (key `ironworks-v1`), so members survive a refresh.
+
+## Run it
+
+Open `index.html` in any browser, or serve the folder:
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000/
+```
+
+## Test it
+
+```sh
+node --test test/logic.test.js
+```
+
+17 tests cover plan prices, status boundaries (active / expiring at
+7 days / expired), expiry math and month-end clamping, member IDs,
+renewal from the end date vs from today, check-in dedupe, week and
+day check-in counts, month revenue filtering, class capacity and
+double booking, booking cancellation and `formatRs`. Two more pin
+the seed (36 members, 84 check-ins a week, 12 today, two bookings
+per class) and the landing page's numbers to that seed, so the stats
+can never drift from the real data.
+
+## Structure
+
+```
+gym-management-system/
+├── index.html          landing page (photo hero, class marquee,
+│                       photo class + trainer cards, plan cards,
+│                       story, equipment band, finale)
+├── app.html            gym app: members, check-in, classes, payments
+├── assets/             local photos (Pexels free stock) + CREDITS.md
+├── css/
+│   └── main.css        tokens, layout, motion (IntersectionObserver reveals,
+│                       counters, sticky nav, prefers-reduced-motion)
+├── js/
+│   ├── store.js        data layer + pure membership logic (unit tested)
+│   ├── common.js       reveals, counters, nav, toast
+│   ├── landing.js      landing page wiring (live check-in line)
+│   └── app.js          gym app dashboard wiring
+├── test/
+│   └── logic.test.js   node --test suite
+└── docs/
+    └── ARCHITECTURE.md data model, rules, flows, conventions
+```
+
+## Design
+
+Warm off-white background, dark charcoal ink, one volt-lime accent,
+bold grotesque display type — a gym floor, not a template. Motion
+follows the playbook in `~/workspace/github-daily/DESIGN_PLAYBOOK.md`:
+24px one-shot reveals, easeOutCubic counters, 160–200ms hover lifts,
+transform/opacity only. The hero is a real photograph of lifters
+(local file in `assets/`, never hotlinked), the class and trainer
+cards carry real photos, and every stat on the page is a real number
+from the seed data.
+
+## Business
+
+IronWorks Fitness Club, Jail Road, Sahiwal, Punjab. Open Mon–Sat
+06:00–22:00, Sun 08:00–12:00. Plans: Monthly Rs 3,000, Quarterly
+Rs 8,000, Annual Rs 25,000. Cash, JazzCash and bank transfer at the
+desk. First session free.
