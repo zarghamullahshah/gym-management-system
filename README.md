@@ -4,6 +4,8 @@ A working gym management system: members, plans, check-ins, classes
 with capacity, and payments, as a self-contained web app. No build
 step, no dependencies — open it and run the front desk.
 
+**Live demo:** https://zarghamullahshah.github.io/gym-management-system/
+
 ## What works
 
 - **Landing page** (`index.html`) — full-bleed photo hero, a class
