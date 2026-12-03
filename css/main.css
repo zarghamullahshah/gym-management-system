@@ -359,3 +359,23 @@ footer a:hover { color: var(--dark-ink); }
   .plan-card.best { transform: none; }
   .plan-card.best:hover { transform: translateY(-4px); }
 }
+
+/* ---- Timetable page ---- */
+.page-head { padding: clamp(6.5rem, 12vw, 9rem) 0 2.5rem; }
+.tt-day { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.tt-day h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+.tt-today { background: var(--accent-soft); border-radius: var(--radius); padding-inline: 1.25rem; }
+.tt-today-tag { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 3px 10px; vertical-align: middle; margin-left: .5rem; }
+.tt-row { display: grid; grid-template-columns: 64px 1fr auto auto auto; gap: 1rem; align-items: baseline; padding: .8rem 0; border-top: 1px solid var(--line); }
+.tt-row:first-of-type { border-top: 0; }
+.tt-time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.tt-name { font-weight: 700; }
+.tt-trainer { color: var(--muted); font-size: .9rem; }
+.tt-spots { font-weight: 700; color: var(--ok); white-space: nowrap; }
+.tt-spots.tt-full { color: var(--bad); }
+.tt-row a { font-size: .9rem; white-space: nowrap; }
+@media (max-width: 720px) {
+  .tt-row { grid-template-columns: 56px 1fr auto; }
+  .tt-trainer, .tt-row a { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
