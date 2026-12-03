@@ -25,8 +25,16 @@ step, no dependencies — open it and run the front desk.
     member per day), today's check-in list with times.
   - **Classes** — the six-class week with spots left, book a member
     in (capacity enforced, no double booking), cancel a booking.
+    The public week timetable (`timetable.html`) shows all 16 sessions
+    across 7 days with live spots left and today highlighted.
   - **Payments** — record a payment (member, amount, method), this
     month's list and total.
+- **Reports** (`reports.html`, linked from the gym app nav) —
+  renewals & revenue: this month's revenue split by plan, members
+  whose plan ends within 7 days (soonest first), the last 7 days of
+  check-ins as a bar list, and bookings vs capacity per class. Every
+  number comes from the same store as the gym app, so a renewal made
+  in the app shows up in the report at once.
 - **Persistence** — everything saves to `localStorage` on the device
   (key `ironworks-v1`), so members survive a refresh.
 
@@ -52,7 +60,11 @@ day check-in counts, month revenue filtering, class capacity and
 double booking, booking cancellation and `formatRs`. Two more pin
 the seed (36 members, 84 check-ins a week, 12 today, two bookings
 per class) and the landing page's numbers to that seed, so the stats
-can never drift from the real data.
+can never drift from the real data. Eight more cover the reports
+page: the revenue split by plan (totals, counts, zero rows, empty
+months, amounts that match no plan price) and the renewals list
+(today / 7 days / 8 days / expired boundaries, soonest-first order,
+and the seed's three members due within 7 days). 29 tests in total.
 
 ## Structure
 
@@ -62,6 +74,9 @@ gym-management-system/
 │                       photo class + trainer cards, plan cards,
 │                       story, equipment band, finale)
 ├── app.html            gym app: members, check-in, classes, payments
+├── reports.html        renewals & revenue report (revenue by plan,
+│                       renewals due, check-in trend, class utilisation)
+├── timetable.html      public week timetable, live spots left
 ├── assets/             local photos (Pexels free stock) + CREDITS.md
 ├── css/
 │   └── main.css        tokens, layout, motion (IntersectionObserver reveals,
@@ -70,7 +85,8 @@ gym-management-system/
 │   ├── store.js        data layer + pure membership logic (unit tested)
 │   ├── common.js       reveals, counters, nav, toast
 │   ├── landing.js      landing page wiring (live check-in line)
-│   └── app.js          gym app dashboard wiring
+│   ├── app.js          gym app dashboard wiring
+│   └── reports.js      renewals & revenue report wiring
 ├── test/
 │   └── logic.test.js   node --test suite
 └── docs/

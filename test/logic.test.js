@@ -219,3 +219,129 @@ test('landing stats come from the seed data, not thin air', () => {
   assert.equal(S.spotsLeft(S.classById('c-cardio'), st.bookings), 18);
   assert.equal(S.spotsLeft(S.classById('c-hiit'), st.bookings), 12);
 });
+
+test('classDays parses every days format the timetable uses', () => {
+  assert.deepEqual(S.classDays({ days: 'Mon / Wed / Fri' }), [0, 2, 4]);
+  assert.deepEqual(S.classDays({ days: 'Tue / Thu' }), [1, 3]);
+  assert.deepEqual(S.classDays({ days: 'Mon–Sat' }), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(S.classDays({ days: 'Saturday' }), [5]);
+  assert.deepEqual(S.classDays({ days: 'Sunday' }), [6]);
+});
+
+test('classesOnDay lists the day in time order', () => {
+  const mon = S.classesOnDay(S.CLASSES, 0).map((c) => c.name);
+  assert.deepEqual(mon, ['Strength Foundations', 'Ladies Morning Batch', 'HIIT Blast']);
+  assert.deepEqual(S.classesOnDay(S.CLASSES, 6).map((c) => c.name), ['Yoga & Mobility']);
+});
+
+test('weekTimetable covers seven days with real spots left', () => {
+  const st = S.seedState();
+  const week = S.weekTimetable(st);
+  assert.equal(week.length, 7);
+  assert.equal(week.reduce((n, d) => n + d.classes.length, 0), 16);
+  assert.equal(week[0].day, 'Monday');
+  const strength = week[0].classes[0];
+  assert.equal(strength.cls.name, 'Strength Foundations');
+  assert.equal(strength.trainer.name, 'Ahmed Raza');
+  assert.equal(strength.spots, 14);
+  assert.deepEqual(week[5].classes.map((c) => c.cls.name), ['Ladies Morning Batch', 'Powerlifting Club']);
+  assert.deepEqual(week[6].classes.map((c) => c.cls.name), ['Yoga & Mobility']);
+});
+
+test('a booking made in the app shows up on the timetable', () => {
+  const st = S.seedState();
+  const before = S.weekTimetable(st)[0].classes[0].spots;
+  const booked = S.bookClass(st.bookings, S.classById('c-strength'), 'm-013');
+  assert.equal(booked.ok, true);
+  st.bookings = booked.bookings;
+  assert.equal(S.weekTimetable(st)[0].classes[0].spots, before - 1);
+});
+
+test('revenueByPlan splits a month by plan price, with counts and totals', () => {
+  const payments = [
+    { memberId: 'IW-1001', date: '2026-11-05', amount: 3000, method: 'cash' },
+    { memberId: 'IW-1002', date: '2026-11-06', amount: 3000, method: 'JazzCash' },
+    { memberId: 'IW-1003', date: '2026-11-20', amount: 8000, method: 'cash' },
+    { memberId: 'IW-1004', date: '2026-11-21', amount: 25000, method: 'bank transfer' },
+    { memberId: 'IW-1005', date: '2026-10-31', amount: 3000, method: 'cash' }, // other month: ignored
+    { memberId: 'IW-1006', date: '2026-12-01', amount: 8000, method: 'cash' }, // other month: ignored
+  ];
+  assert.deepEqual(S.revenueByPlan(payments, S.PLANS, '2026-11'), [
+    { planId: 'monthly', name: 'Monthly', count: 2, revenue: 6000 },
+    { planId: 'quarterly', name: 'Quarterly', count: 1, revenue: 8000 },
+    { planId: 'annual', name: 'Annual', count: 1, revenue: 25000 },
+  ]);
+  assert.equal(S.monthRevenue(payments, '2026-11'), 39000);
+});
+
+test('revenueByPlan keeps zero rows for plans with no payments that month', () => {
+  const payments = [
+    { memberId: 'IW-1001', date: '2026-11-05', amount: 8000, method: 'cash' },
+  ];
+  assert.deepEqual(S.revenueByPlan(payments, S.PLANS, '2026-11'), [
+    { planId: 'monthly', name: 'Monthly', count: 0, revenue: 0 },
+    { planId: 'quarterly', name: 'Quarterly', count: 1, revenue: 8000 },
+    { planId: 'annual', name: 'Annual', count: 0, revenue: 0 },
+  ]);
+});
+
+test('revenueByPlan returns all zeros for an empty month', () => {
+  assert.deepEqual(S.revenueByPlan([], S.PLANS, '2026-11'), [
+    { planId: 'monthly', name: 'Monthly', count: 0, revenue: 0 },
+    { planId: 'quarterly', name: 'Quarterly', count: 0, revenue: 0 },
+    { planId: 'annual', name: 'Annual', count: 0, revenue: 0 },
+  ]);
+});
+
+test('revenueByPlan leaves amounts that match no plan price out of the split', () => {
+  const payments = [
+    { memberId: 'IW-1001', date: '2026-11-05', amount: 3000, method: 'cash' },
+    { memberId: 'IW-1002', date: '2026-11-06', amount: 5000, method: 'cash' }, // not a plan price
+  ];
+  const split = S.revenueByPlan(payments, S.PLANS, '2026-11');
+  assert.equal(split[0].count, 1);
+  assert.equal(split[0].revenue, 3000);
+  assert.equal(split[1].revenue, 0);
+  assert.equal(split[2].revenue, 0);
+  assert.equal(S.monthRevenue(payments, '2026-11'), 8000); // the odd payment still counts in the total
+});
+
+test('expiringMembers includes today through 7 days out', () => {
+  const members = [
+    member('IW-1001', 'monthly', '2026-11-30'), // expires today: 0 days left
+    member('IW-1002', 'monthly', '2026-12-01'), // 1 day left
+    member('IW-1003', 'monthly', '2026-12-07'), // exactly 7 days left
+  ];
+  assert.deepEqual(S.expiringMembers(members, TODAY).map((m) => m.id),
+    ['IW-1001', 'IW-1002', 'IW-1003']);
+});
+
+test('expiringMembers excludes 8 days out and already expired', () => {
+  const members = [
+    member('IW-1001', 'monthly', '2026-12-08'), // 8 days out: too far
+    member('IW-1002', 'monthly', '2026-12-20'), // comfortably active
+    member('IW-1003', 'monthly', '2026-11-29'), // expired yesterday
+    member('IW-1004', 'monthly', '2026-10-01'), // long expired
+  ];
+  assert.deepEqual(S.expiringMembers(members, TODAY), []);
+});
+
+test('expiringMembers sorts soonest first and leaves the input untouched', () => {
+  const members = [
+    member('IW-1001', 'monthly', '2026-12-07'),
+    member('IW-1002', 'monthly', '2026-11-30'),
+    member('IW-1003', 'monthly', '2026-12-03'),
+  ];
+  assert.deepEqual(S.expiringMembers(members, TODAY).map((m) => m.id),
+    ['IW-1002', 'IW-1003', 'IW-1001']);
+  assert.equal(members[0].id, 'IW-1001'); // original order untouched
+});
+
+test('seed has exactly three members expiring within 7 days', () => {
+  const st = S.seedState();
+  const today = S.todayStr(); // seed-relative, see the seed test above
+  const due = S.expiringMembers(st.members, today);
+  assert.equal(due.length, 3);
+  assert.deepEqual(due.map((m) => m.name),
+    ['Kiran Akhtar', 'Ayesha Siddiqui', 'Hamza Yousuf']); // 3, 4 and 6 days left
+});

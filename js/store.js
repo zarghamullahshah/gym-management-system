@@ -43,6 +43,54 @@ var CLASSES = [
   { id: 'c-yoga', name: 'Yoga & Mobility', trainerId: 't-bilal', days: 'Sunday', time: '08:00', cap: 20, photo: 'assets/class-hiit.jpg', desc: 'Stretch, breathe and move well — the session your joints want.' }
 ];
 
+/* ================= Week timetable ================= */
+
+var WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+var DAY_ABBR = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+
+/* Parse a class's days string — 'Mon / Wed / Fri', 'Mon–Sat',
+   'Saturday' — into weekday numbers (0 = Monday). */
+function classDays(cls) {
+  var days = [];
+  String(cls.days || '').split('/').forEach(function (part) {
+    part = part.trim();
+    if (!part) return;
+    var range = part.split(/[-–]/).map(function (x) { return x.trim(); });
+    function idx(name) {
+      var abbr = name.slice(0, 3);
+      if (abbr in DAY_ABBR) return DAY_ABBR[abbr];
+      var full = WEEKDAYS.find(function (d) { return d.toLowerCase() === name.toLowerCase(); });
+      return full ? WEEKDAYS.indexOf(full) : -1;
+    }
+    var a = idx(range[0]);
+    if (a < 0) return;
+    if (range.length === 1) { days.push(a); return; }
+    var b = idx(range[1]);
+    if (b < 0) return;
+    for (var d = a; d <= b; d++) days.push(d);
+  });
+  return days;
+}
+
+/* Classes running on one weekday (0 = Monday), earliest first. */
+function classesOnDay(classes, dayIdx) {
+  return classes.filter(function (cls) { return classDays(cls).indexOf(dayIdx) !== -1; })
+    .slice().sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+}
+
+/* The whole week: [{ day, classes: [{ cls, trainer, spots }] }]. */
+function weekTimetable(state) {
+  var bookings = state.bookings || [];
+  return WEEKDAYS.map(function (day, i) {
+    return {
+      day: day,
+      classes: classesOnDay(CLASSES, i).map(function (cls) {
+        return { cls: cls, trainer: trainerById(cls.trainerId), spots: spotsLeft(cls, bookings) };
+      })
+    };
+  });
+}
+
 function classById(id) {
   return CLASSES.find(function (c) { return c.id === id; }) || null;
 }
@@ -198,6 +246,37 @@ function monthRevenue(payments, ym) {
 
 function monthPayments(payments, ym) {
   return payments.filter(function (p) { return String(p.date).slice(0, 7) === ym; });
+}
+
+/* Revenue split by plan for a calendar month ('YYYY-MM'):
+   [{ planId, name, count, revenue }] in plan order, including
+   plans with no payments that month (count 0, revenue 0). A payment
+   is attributed to the plan whose price it matches — the desk takes
+   plan prices at joining and renewal, so seed payments line up
+   exactly. Amounts that match no plan price fall outside the split
+   (they still count in monthRevenue). */
+function revenueByPlan(payments, plans, ym) {
+  var list = plans || PLANS;
+  var month = monthPayments(payments, ym);
+  return list.map(function (plan) {
+    var rows = month.filter(function (p) { return p.amount === plan.price; });
+    return {
+      planId: plan.id,
+      name: plan.name,
+      count: rows.length,
+      revenue: rows.reduce(function (s, p) { return s + (p.amount || 0); }, 0)
+    };
+  });
+}
+
+/* Members whose plan ends within 7 days (0–7 days left), soonest
+   first. Expired members are not included. */
+function expiringMembers(members, today) {
+  var day = today || todayStr();
+  return members.filter(function (m) {
+    var left = daysLeft(m, day);
+    return left >= 0 && left <= 7;
+  }).slice().sort(function (a, b) { return daysLeft(a, day) - daysLeft(b, day); });
 }
 
 function recordPayment(payments, p) {
@@ -376,7 +455,9 @@ if (typeof module !== 'undefined' && module.exports) {
     hasCheckedIn: hasCheckedIn, checkIn: checkIn,
     checkInsForDate: checkInsForDate, todayCheckIns: todayCheckIns, weekCheckIns: weekCheckIns,
     monthRevenue: monthRevenue, monthPayments: monthPayments, recordPayment: recordPayment,
+    revenueByPlan: revenueByPlan, expiringMembers: expiringMembers,
     classBookings: classBookings, spotsLeft: spotsLeft,
+    WEEKDAYS: WEEKDAYS, classDays: classDays, classesOnDay: classesOnDay, weekTimetable: weekTimetable,
     bookClass: bookClass, cancelBooking: cancelBooking,
     seedState: seedState, loadState: loadState, saveState: saveState
   };

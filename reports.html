@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports — IronWorks Fitness Club, Sahiwal</title>
+<meta name="description" content="IronWorks Fitness Club reports: this month's revenue by plan, renewals due, check-in trend and class utilisation.">
+<link rel="stylesheet" href="css/main.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">IW</span>
+      <span><b>IronWorks</b><span>Fitness Club · Sahiwal</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="app.html">Gym app</a>
+      <a href="index.html">Back to the site</a>
+    </div>
+  </div>
+</nav>
+
+<main class="section" style="padding-top: 2rem">
+  <div class="wrap">
+    <div class="app-head">
+      <div>
+        <p class="eyebrow">Reports</p>
+        <h1 style="font-size: clamp(2rem, 4vw, 2.8rem)">Renewals &amp; revenue</h1>
+        <p class="lede">This month's money, who needs a renewal call, and how full the week has been — all from the same data as the gym app.</p>
+      </div>
+      <p class="muted" id="reports-date"></p>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b id="r-revenue">—</b><span>revenue this month</span></div>
+      <div class="kpi"><b id="r-expiring">—</b><span>renewals due within 7 days</span></div>
+      <div class="kpi"><b id="r-week">—</b><span>check-ins this week</span></div>
+      <div class="kpi"><b id="r-active">—</b><span>active members</span></div>
+    </div>
+
+    <!-- Revenue -->
+    <div class="panel" style="margin-bottom: 18px">
+      <div class="app-head">
+        <h2 style="font-size: 1.4rem">Revenue — <span id="revenue-month"></span></h2>
+        <p><b id="revenue-total">—</b> <span class="muted">taken this month</span></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Plan</th><th>Price</th><th>Payments</th><th>Revenue</th><th>Share</th></tr>
+          </thead>
+          <tbody id="revenue-body"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="revenue-note" style="margin-top: 12px"></p>
+    </div>
+
+    <!-- Renewals due -->
+    <div class="panel" style="margin-bottom: 18px">
+      <h2 style="font-size: 1.4rem">Renewals due within 7 days</h2>
+      <p class="lede" style="margin-bottom: 1rem">Members whose plan ends in the next week, soonest first. Call them before the last day.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>ID</th><th>Phone</th><th>Plan</th><th>Ends</th><th>Days left</th></tr>
+          </thead>
+          <tbody id="renewals-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Check-in trend -->
+    <div class="panel" style="margin-bottom: 18px">
+      <h2 style="font-size: 1.4rem">Check-ins — last 7 days</h2>
+      <p class="lede" style="margin-bottom: 1rem">One bar per day, today on the right.</p>
+      <div id="trend-list"></div>
+    </div>
+
+    <!-- Class utilisation -->
+    <div class="panel">
+      <h2 style="font-size: 1.4rem">Class utilisation</h2>
+      <p class="lede" style="margin-bottom: 1rem">Standing bookings against each class's capacity.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Class</th><th>When</th><th>Booked</th><th>Capacity</th><th>Full</th></tr>
+          </thead>
+          <tbody id="classes-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h3>IronWorks Fitness Club</h3>
+      <p>Jail Road, Sahiwal, Punjab<br>Mon–Sat 06:00–22:00 · Sun 08:00–12:00<br>0321-5550140</p>
+    </div>
+    <div>
+      <h3>Good to know</h3>
+      <p>Everything on this page reads from the same data as the gym app.<br>Renew a member from the gym app — the payment lands here at once.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/store.js"></script>
+<script src="js/common.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

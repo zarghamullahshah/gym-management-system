@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- 2026-12-01 — Renewals & revenue report (`reports.html`, linked from the gym app nav): this month's revenue split by plan, renewals due within 7 days, the last 7 days of check-ins and bookings vs capacity per class, all from the same store as the gym app. New pure helpers in the store (`revenueByPlan`, `expiringMembers`), covered by 8 new tests.
+- Week timetable (`timetable.html`): the full week — 16 sessions across 7 days, each with its time, coach and spots left, live from the gym app, with today highlighted. The landing now links to it instead of sending everyone into the app. New pure functions in the store (`classDays`, `classesOnDay`, `weekTimetable`), covered by 4 new tests.
+
+
 ## 1.0.0 — 2026-11-30
 
 - Landing page: full-bleed photo hero, class-name marquee, three
