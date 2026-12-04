@@ -33,9 +33,8 @@
     document.getElementById('r-revenue').textContent = formatRs(monthRevenue(state.payments, ym));
     document.getElementById('r-expiring').textContent = expiringMembers(state.members, today).length;
     document.getElementById('r-week').textContent = weekCheckIns(state.checkIns, today);
-    document.getElementById('r-active').textContent = state.members.filter(function (m) {
-      return memberStatus(m, today) !== 'expired';
-    }).length;
+    /* Strictly active, same as the app KPI — not active + expiring. */
+    document.getElementById('r-active').textContent = memberCounts(state.members, today).active;
     document.getElementById('reports-date').textContent = today;
   }
 

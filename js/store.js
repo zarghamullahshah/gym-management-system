@@ -201,6 +201,17 @@ function removeMember(members, id) {
   return members.filter(function (m) { return m.id !== id; });
 }
 
+/* Member counts by status, from one computation — the landing hero,
+   the app KPIs and the reports all read these, so the numbers can
+   never disagree. */
+function memberCounts(members, today) {
+  var counts = { active: 0, expiring: 0, expired: 0, total: members.length };
+  members.forEach(function (m) {
+    counts[memberStatus(m, today)]++;
+  });
+  return counts;
+}
+
 /* ---- Check-ins ---- */
 
 function hasCheckedIn(checkIns, memberId, date) {
@@ -388,25 +399,43 @@ function seedState() {
     };
   });
 
-  /* Check-ins for the past 7 days: member i checks in on day d
-     (0 = today) when (i + d) % 3 === 0. That is 84 check-ins a week,
-     12 of them today — both numbers are computed, never typed. */
+  /* Check-ins for the past 7 days, only on days the member's plan
+     was live — an expired member never appears as checked in. A
+     member shows up about 4 days in 7, at a different time each day:
+     mornings 06:00–11:00 for most, evenings 17:00–20:00 for the
+     after-work crowd. The (i, d) hash keeps the seed deterministic,
+     so the same members show up on every load. */
   var checkIns = [];
   for (var d = 6; d >= 0; d--) {
     var date = addDaysStr(today, -d);
     members.forEach(function (m, i) {
-      if ((i + d) % 3 === 0) {
-        checkIns.push({ id: 'ci-' + m.id + '-' + date, memberId: m.id, date: date, time: '07:30' });
-      }
+      if (memberStatus(m, date) === 'expired') return;
+      if ((i * 7 + d * 11) % 10 >= 4) return;
+      var evening = (i + d) % 5 === 0;
+      var hour = evening ? 17 + ((i * 3 + d) % 3) : 6 + ((i * 5 + d * 2) % 5);
+      var min = (i * 17 + d * 13) % 60;
+      checkIns.push({
+        id: 'ci-' + m.id + '-' + date, memberId: m.id, date: date,
+        time: String(hour).padStart(2, '0') + ':' + String(min).padStart(2, '0')
+      });
     });
   }
 
-  /* A couple of standing bookings in every class, so spots left
-     varies across the timetable. */
+  /* Standing bookings: a different number in each class, only for
+     members whose plan is live today — an expired member never holds
+     a booking. Spread deterministically through the active list. */
+  var BOOKINGS_PER_CLASS = {
+    'c-strength': 3, 'c-cardio': 1, 'c-hiit': 4,
+    'c-ladies': 2, 'c-power': 2, 'c-yoga': 3
+  };
   var bookings = [];
-  members.slice(0, 12).forEach(function (m, i) {
-    var cls = CLASSES[i % CLASSES.length];
-    bookings.push({ id: 'bk-' + cls.id + '-' + m.id, classId: cls.id, memberId: m.id });
+  var eligible = members.filter(function (m) { return memberStatus(m, today) !== 'expired'; });
+  CLASSES.forEach(function (cls, j) {
+    var n = BOOKINGS_PER_CLASS[cls.id] || 0;
+    for (var k = 0; k < n; k++) {
+      var m = eligible[(j * 3 + k * 5) % eligible.length];
+      bookings.push({ id: 'bk-' + cls.id + '-' + m.id, classId: cls.id, memberId: m.id });
+    }
   });
 
   return {
@@ -449,7 +478,7 @@ if (typeof module !== 'undefined' && module.exports) {
     parseDate: parseDate, fmtDate: fmtDate, todayStr: todayStr,
     addDaysStr: addDaysStr, addMonthsStr: addMonthsStr, daysBetween: daysBetween,
     timeNowStr: timeNowStr, formatRs: formatRs,
-    daysLeft: daysLeft, memberStatus: memberStatus,
+    daysLeft: daysLeft, memberStatus: memberStatus, memberCounts: memberCounts,
     memberById: memberById, nextMemberId: nextMemberId,
     addMember: addMember, renewMember: renewMember, removeMember: removeMember,
     hasCheckedIn: hasCheckedIn, checkIn: checkIn,

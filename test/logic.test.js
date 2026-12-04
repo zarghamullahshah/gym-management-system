@@ -198,11 +198,13 @@ test('seed state is consistent: members, plans, payments, check-ins, bookings', 
   assert.ok(statuses.includes('active'));
   assert.ok(statuses.includes('expiring'));
   assert.ok(statuses.includes('expired'));
-  /* Check-in seed rule: (i + d) % 3 === 0 over the past 7 days. */
-  assert.equal(S.weekCheckIns(st.checkIns, today), 84);
-  assert.equal(S.todayCheckIns(st.checkIns, today), 12);
-  /* Two standing bookings in every class. */
-  S.CLASSES.forEach((c) => assert.equal(S.classBookings(st.bookings, c.id).length, 2));
+  /* Check-in seed rule: a member shows up about 4 days in 7, only
+     on days their plan was live, at a different time each day. */
+  assert.equal(S.weekCheckIns(st.checkIns, today), 85);
+  assert.equal(S.todayCheckIns(st.checkIns, today), 11);
+  /* Standing bookings differ per class — no longer a flat 2 each. */
+  assert.deepEqual(S.CLASSES.map((c) => S.classBookings(st.bookings, c.id).length),
+    [3, 1, 4, 2, 2, 3]);
 });
 
 /* The landing page shows these numbers as stats, so they are pinned
@@ -213,11 +215,11 @@ test('landing stats come from the seed data, not thin air', () => {
   assert.equal(st.members.length, 36);
   assert.equal(S.CLASSES.length, 6);
   assert.equal(S.TRAINERS.length, 3);
-  assert.equal(S.weekCheckIns(st.checkIns, today), 84);
+  assert.equal(S.weekCheckIns(st.checkIns, today), 85);
   assert.deepEqual(S.PLANS.map((p) => p.price), [3000, 8000, 25000]);
-  assert.equal(S.spotsLeft(S.classById('c-strength'), st.bookings), 14);
-  assert.equal(S.spotsLeft(S.classById('c-cardio'), st.bookings), 18);
-  assert.equal(S.spotsLeft(S.classById('c-hiit'), st.bookings), 12);
+  assert.equal(S.spotsLeft(S.classById('c-strength'), st.bookings), 13);
+  assert.equal(S.spotsLeft(S.classById('c-cardio'), st.bookings), 19);
+  assert.equal(S.spotsLeft(S.classById('c-hiit'), st.bookings), 10);
 });
 
 test('classDays parses every days format the timetable uses', () => {
@@ -243,7 +245,7 @@ test('weekTimetable covers seven days with real spots left', () => {
   const strength = week[0].classes[0];
   assert.equal(strength.cls.name, 'Strength Foundations');
   assert.equal(strength.trainer.name, 'Ahmed Raza');
-  assert.equal(strength.spots, 14);
+  assert.equal(strength.spots, 13);
   assert.deepEqual(week[5].classes.map((c) => c.cls.name), ['Ladies Morning Batch', 'Powerlifting Club']);
   assert.deepEqual(week[6].classes.map((c) => c.cls.name), ['Yoga & Mobility']);
 });
@@ -344,4 +346,57 @@ test('seed has exactly three members expiring within 7 days', () => {
   assert.equal(due.length, 3);
   assert.deepEqual(due.map((m) => m.name),
     ['Kiran Akhtar', 'Ayesha Siddiqui', 'Hamza Yousuf']); // 3, 4 and 6 days left
+});
+
+/* Audit fixes, pinned: the member counts, check-ins and bookings in
+   the seed must be true on every surface that shows them. */
+test('memberCounts adds up: 26 active, 3 expiring, 7 expired, 36 total', () => {
+  const st = S.seedState();
+  const today = S.todayStr();
+  const c = S.memberCounts(st.members, today);
+  assert.deepEqual(c, { active: 26, expiring: 3, expired: 7, total: 36 });
+  assert.equal(c.active + c.expiring + c.expired, c.total);
+  /* The "active members" KPI counts strictly active members, not
+     expiring ones — expiring has its own KPI. */
+  assert.equal(st.members.filter((m) => S.memberStatus(m, today) === 'active').length, 26);
+});
+
+test('no expired member is ever checked in, on any day', () => {
+  const st = S.seedState();
+  const bad = st.checkIns.filter((c) =>
+    S.memberStatus(S.memberById(st.members, c.memberId), c.date) === 'expired');
+  assert.equal(bad.length, 0);
+  /* The five the audit caught by name are all expired today. */
+  ['Maryam Nawaz', 'Noor Fatima', 'Amina Khalid', 'Mahnoor Asif', 'Awais Raza'].forEach((name) => {
+    const m = st.members.find((x) => x.name === name);
+    assert.equal(S.memberStatus(m, S.todayStr()), 'expired');
+    assert.equal(S.checkInsForDate(st.checkIns, S.todayStr())
+      .some((c) => c.memberId === m.id), false);
+  });
+});
+
+test('no expired member holds a class booking', () => {
+  const st = S.seedState();
+  const today = S.todayStr();
+  const bad = st.bookings.filter((b) =>
+    S.memberStatus(S.memberById(st.members, b.memberId), today) === 'expired');
+  assert.equal(bad.length, 0);
+  const maryam = st.members.find((m) => m.name === 'Maryam Nawaz');
+  assert.equal(st.bookings.some((b) => b.memberId === maryam.id), false);
+});
+
+test('seed check-ins vary by day and by time, none of them flat', () => {
+  const st = S.seedState();
+  const today = S.todayStr();
+  const counts = [];
+  for (let d = 6; d >= 0; d--) counts.push(S.checkInsForDate(st.checkIns, S.addDaysStr(today, -d)).length);
+  assert.ok(Math.min(...counts) >= 8 && Math.max(...counts) <= 16);
+  assert.ok(new Set(counts).size > 1); // not a flat 12 a day
+  const times = new Set(st.checkIns.map((c) => c.time));
+  assert.ok(times.size > 20); // not all 07:30
+  assert.ok(!st.checkIns.every((c) => c.time === '07:30'));
+  const hours = st.checkIns.map((c) => Number(c.time.slice(0, 2)));
+  assert.ok(hours.some((h) => h < 11)); // morning crowd
+  assert.ok(hours.some((h) => h >= 17)); // after-work crowd
+  assert.ok(hours.every((h) => (h >= 6 && h <= 10) || (h >= 17 && h <= 19)));
 });

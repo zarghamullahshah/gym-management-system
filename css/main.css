@@ -83,10 +83,12 @@ img { max-width: 100%; display: block; }
 }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-.brand-mark {
-  width: 38px; height: 38px; border-radius: 10px; background: var(--accent);
-  color: var(--accent-ink); display: grid; place-items: center;
-  font-size: 1rem; font-weight: 800; letter-spacing: -.02em;
+/* Real logo image (assets/logo.svg). The old .brand-mark letter tile
+   clipped its "I" — an <img> cannot be shrunk by the .brand span
+   rule below, which only matches spans. */
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 10px; flex: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
 }
 .brand b { font-size: 1.15rem; font-weight: 800; }
 .brand span { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -96,6 +98,16 @@ img { max-width: 100%; display: block; }
   padding: 8px 12px; border-radius: 999px;
 }
 .nav-links a:hover { background: var(--surface-warm); }
+
+/* ---------- Inline SVG icons ----------
+   .ic sits as a sibling of any span JS rewrites, never inside it, so
+   a textContent update cannot wipe the icon. Stroke variant for
+   line-drawn marks (dumbbell, calendar). */
+.ic { width: 1em; height: 1em; fill: currentColor; vertical-align: -.14em; margin-right: .35em; flex: none; }
+.ic-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hero-stats .stat b .ic { width: .7em; height: .7em; vertical-align: -.08em; }
+.kpi .ic { width: 22px; height: 22px; margin-bottom: 6px; }
+.tab .ic { margin-right: .4em; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -167,7 +179,10 @@ img { max-width: 100%; display: block; }
 }
 .photo-card:hover img { transform: scale(1.04); }
 .photo-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; }
-.photo-body .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+/* Title + spots-left share a row; let it wrap instead of squeezing
+   the two onto one line, and keep "14 spots left" on one line. */
+.photo-body .row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.photo-body .row .price { white-space: nowrap; }
 .photo-body .cat { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5c7a0a; }
 
 /* ---------- Story split + photo band ---------- */
@@ -212,7 +227,8 @@ img { max-width: 100%; display: block; }
 .card h3 { margin-bottom: .25rem; }
 .card .price { font-size: 1.5rem; font-weight: 800; color: var(--ink); }
 .card .meta { font-size: .88rem; color: var(--muted); }
-.card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.card .row .price { white-space: nowrap; }
 .step-num {
   width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
   color: var(--accent-ink); display: grid; place-items: center;
@@ -312,6 +328,12 @@ th { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color:
   border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
 }
 .book-row select:focus { outline: none; border-color: var(--accent-deep); box-shadow: 0 0 0 3px rgba(163, 230, 53, .35); }
+
+/* ---------- Slim photo banner (timetable / app / reports) ----------
+   Those pages were text-only; a short cropped photo gives each one
+   a visual anchor without pushing the tools down the page. */
+.page-photo { margin: 0; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.page-photo img { width: 100%; height: 180px; object-fit: cover; }
 
 /* ---------- Scroll progress ---------- */
 .scroll-progress {

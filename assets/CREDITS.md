@@ -7,12 +7,12 @@ sources are listed so the gym can check the licence.
 
 - `hero.jpg` — a lifter training with a barbell on the gym floor.
   Pexels photo 4716814. Found via https://www.pexels.com/search/gym/
-- `trainer-ahmed.jpg` — a coach working with a lifter on the floor.
-  Pexels photo 6456323. Found via https://www.pexels.com/search/personal%20trainer/
-- `trainer-fatima.jpg` — a coach leading a conditioning session.
-  Pexels photo 37963582. Found via https://www.pexels.com/search/personal%20trainer/
-- `trainer-bilal.jpg` — a coach guiding a member through a lift.
-  Pexels photo 39219677. Found via https://www.pexels.com/search/personal%20trainer/
+- `trainer-ahmed.jpg` — a strength coach holding dumbbells, facing the camera.
+  Pexels photo 5327463. Found via https://www.pexels.com/search/personal%20trainer/
+- `trainer-fatima.jpg` — a coach standing with crossed arms on the gym floor.
+  Pexels photo 6922198. Found via https://www.pexels.com/search/personal%20trainer/
+- `trainer-bilal.jpg` — a bodybuilding coach training with dumbbells.
+  Pexels photo 30672394. Found via https://www.pexels.com/search/personal%20trainer/
 - `class-strength.jpg` — a lifter pressing a barbell overhead.
   Pexels photo 31783554. Found via https://www.pexels.com/search/gym/
 - `class-cardio.jpg` — a member working hard on a cardio machine.

@@ -13,8 +13,8 @@ step, no dependencies — open it and run the front desk.
   photo cards, three plan cards (Annual highlighted as best value),
   a story split, a full-bleed equipment band, how it works and a
   giant-type finale. Every number on the page comes from the seed
-  data (36 members, 6 classes a week, 3 trainers, 84 check-ins this
-  week, 12 checked in today) and is pinned by tests.
+  data (36 members, 6 classes a week, 3 trainers, 85 check-ins this
+  week, 11 checked in today) and is pinned by tests.
 - **Gym app** (`app.html`) — KPIs on top (active members, today's
   check-ins, this month's revenue, expiring soon) and four tabs:
   - **Members** — search, table with status pills (active /
@@ -58,13 +58,16 @@ node --test test/logic.test.js
 renewal from the end date vs from today, check-in dedupe, week and
 day check-in counts, month revenue filtering, class capacity and
 double booking, booking cancellation and `formatRs`. Two more pin
-the seed (36 members, 84 check-ins a week, 12 today, two bookings
+the seed (36 members, 85 check-ins a week, 11 today, varied bookings
 per class) and the landing page's numbers to that seed, so the stats
 can never drift from the real data. Eight more cover the reports
 page: the revenue split by plan (totals, counts, zero rows, empty
 months, amounts that match no plan price) and the renewals list
 (today / 7 days / 8 days / expired boundaries, soonest-first order,
-and the seed's three members due within 7 days). 29 tests in total.
+and the seed's three members due within 7 days). Four more pin the
+audit fixes: member counts add up (26 active, 3 expiring, 7 expired),
+no expired member is ever checked in or booked, and the seed
+check-ins vary by day and time. 33 tests in total.
 
 ## Structure
 

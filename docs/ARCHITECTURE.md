@@ -46,19 +46,26 @@ otherwise `active`.
 - Month revenue = sum of payments dated in that calendar month.
   Week check-ins = check-ins over the last 7 days including today.
 - Seed data (36 members over the last 12 months, one payment each
-  at joining, check-ins for the past 7 days on the rule
-  `(memberIndex + daysAgo) % 3 === 0`, two standing bookings per
-  class) is generated relative to the day the page first loads, so
-  the landing numbers — 36 members, 6 classes, 3 trainers, 84
-  check-ins a week, 12 today — are computed from the seed, never
-  typed. Tests pin them.
+  at joining) is generated relative to the day the page first loads.
+  Check-ins for the past 7 days happen only on days the member's
+  plan was live — an expired member never appears as checked in —
+  about 4 days in 7 per member, at a different time each day
+  (mornings 06:00–11:00, evenings 17:00–20:00). Standing bookings
+  differ per class (3, 1, 4, 2, 2, 3) and only go to members whose
+  plan is live. The landing numbers — 36 members, 6 classes,
+  3 trainers, 85 check-ins a week, 11 today — are computed from the
+  seed, never typed. Tests pin them. Member counts come from one
+  helper, `memberCounts` (26 active, 3 expiring, 7 expired), so the
+  landing, the app KPIs and the reports can never disagree.
 
 ## Flows
 
 - **Visitor** (index): photo hero, class timetable, trainer cards,
   plan cards, story, how it works, finale. Everything on the page
-  is in the HTML; JavaScript only animates the counters and fills
-  the live "checked in today" line.
+  is in the HTML; JavaScript animates the counters and fills the
+  live numbers — the "checked in today" line, the week's check-in
+  total and the spots left on the three featured class cards — from
+  the store, so a check-in or booking in the app moves them at once.
 - **Front desk** (app): four tabs. Members — search, status pills,
   add (name, phone, plan, payment method), renew, delete.
   Check-in — find a member, one-tap check-in, today's list.

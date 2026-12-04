@@ -13,6 +13,13 @@
     });
   }
 
+  /* Inline icons for the JS-rendered rows. They are literals in the
+     template strings, never inside a span JS rewrites, so a re-render
+     keeps them. */
+  var IC_CLOCK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>';
+  var IC_PERSON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+  var IC_CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+
   function save() { saveState(state); }
 
   function statusOf(m) { return memberStatus(m, today); }
@@ -37,7 +44,12 @@
   /* ---------- KPIs ---------- */
 
   function renderKpis() {
-    document.getElementById('k-active').textContent = activeMembers().length;
+    /* "Active members" counts strictly active members (more than 7
+       days left). Expiring members have their own KPI next to it —
+       the old count lumped the two together and read 29 against a
+       table that totals 36. memberCounts is the single computation
+       for every surface that shows these numbers. */
+    document.getElementById('k-active').textContent = memberCounts(state.members, today).active;
     document.getElementById('k-today').textContent = todayCheckIns(state.checkIns, today);
     document.getElementById('k-revenue').textContent = formatRs(monthRevenue(state.payments, ym));
     document.getElementById('k-expiring').textContent =
@@ -143,7 +155,7 @@
         ' · ' + planById(m.planId).name + '</span></div><div>' +
         (done
           ? '<span class="status collected">Checked in</span>'
-          : '<button type="button" class="mini-btn primary" data-checkin="' + m.id + '">Check in</button>') +
+          : '<button type="button" class="mini-btn primary" data-checkin="' + m.id + '">' + IC_CHECK + 'Check in</button>') +
         '</div></div>';
     }).join('') : '<p class="muted">No active members match that search.</p>';
 
@@ -190,8 +202,8 @@
       }).join('') : '<p class="muted small">Nobody booked yet.</p>';
       return '<article class="card class-card"><div class="row"><h3>' + esc(cls.name) + '</h3>' +
         '<span class="price">' + left + ' spots left</span></div>' +
-        '<p class="meta">' + esc(cls.days) + ' · ' + esc(cls.time) + ' · ' +
-        esc(trainer ? trainer.name : '') + ' · cap ' + cls.cap + '</p>' +
+        '<p class="meta">' + esc(cls.days) + ' · ' + IC_CLOCK + esc(cls.time) + ' · ' +
+        IC_PERSON + esc(trainer ? trainer.name : '') + ' · cap ' + cls.cap + '</p>' +
         '<p class="meta">' + esc(cls.desc) + '</p>' +
         '<div class="book-row"><select data-book-select="' + cls.id + '" aria-label="Member to book">' + options +
         '</select><button type="button" class="mini-btn primary" data-book="' + cls.id + '">Book a spot</button></div>' +

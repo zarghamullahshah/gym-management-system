@@ -14,7 +14,7 @@
 <nav class="nav" id="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html">
-      <span class="brand-mark">IW</span>
+      <img class="brand-logo" src="assets/logo.svg" alt="IronWorks Fitness Club logo">
       <span><b>IronWorks</b><span>Fitness Club · Sahiwal</span></span>
     </a>
     <div class="nav-links">
@@ -22,6 +22,8 @@
       <a href="#trainers">Trainers</a>
       <a href="#plans">Plans</a>
       <a href="#how">How it works</a>
+      <a href="timetable.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>Timetable</a>
+      <a href="reports.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>Reports</a>
       <a class="btn btn-dark btn-sm" href="app.html">Open the gym app</a>
     </div>
   </div>
@@ -41,10 +43,10 @@
     <p class="hero-note rv" style="--i:4">First session free — no card required. Pay monthly, quarterly or yearly.</p>
     <p class="hero-note rv" style="--i:4" id="today-line">Loading today's check-ins…</p>
     <div class="hero-stats rv" style="--i:5">
-      <div class="stat"><b><span class="count" data-count="36">36</span></b><span>members training here</span></div>
-      <div class="stat"><b><span class="count" data-count="6">6</span></b><span>classes a week</span></div>
-      <div class="stat"><b><span class="count" data-count="3">3</span></b><span>coaches on the floor</span></div>
-      <div class="stat"><b><span class="count" data-count="84">84</span></b><span>check-ins this week</span></div>
+      <div class="stat"><b><svg class="ic ic-stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.7 7v10M3.7 9.5v5M17.3 7v10M20.3 9.5v5M6.7 12h10.6"/></svg><span class="count" data-count="36">36</span></b><span>members training here</span></div>
+      <div class="stat"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg><span class="count" data-count="6">6</span></b><span>classes a week</span></div>
+      <div class="stat"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h9v-2.5c0-.85.33-1.62.85-2.2C8.35 14.1 8.15 14 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span class="count" data-count="3">3</span></b><span>coaches on the floor</span></div>
+      <div class="stat"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span class="count" id="week-checkins" data-count="85">85</span></b><span>check-ins this week</span></div>
     </div>
   </div>
 </header>
@@ -66,24 +68,24 @@
         <img src="assets/class-strength.jpg" alt="A lifter pressing a barbell overhead in the strength area" loading="lazy">
         <div class="photo-body">
           <span class="cat">Strength · Ahmed Raza</span>
-          <div class="row"><h3>Strength Foundations</h3><span class="price">14 spots left</span></div>
-          <p class="meta">Mon / Wed / Fri · 07:00 · Barbell basics, taught properly: squat, bench, deadlift.</p>
+          <div class="row"><h3>Strength Foundations</h3><span class="price" data-spots-for="c-strength">13 spots left</span></div>
+          <p class="meta">Mon / Wed / Fri · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>07:00 · Barbell basics, taught properly: squat, bench, deadlift.</p>
         </div>
       </article>
       <article class="card photo-card rv" style="--i:1">
         <img src="assets/class-cardio.jpg" alt="A member working hard on a cardio machine" loading="lazy">
         <div class="photo-body">
           <span class="cat">Cardio · Fatima Noor</span>
-          <div class="row"><h3>Cardio Burn</h3><span class="price">18 spots left</span></div>
-          <p class="meta">Tue / Thu · 07:00 · Forty-five minutes of steady work that leaves you buzzing.</p>
+          <div class="row"><h3>Cardio Burn</h3><span class="price" data-spots-for="c-cardio">19 spots left</span></div>
+          <p class="meta">Tue / Thu · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>07:00 · Forty-five minutes of steady work that leaves you buzzing.</p>
         </div>
       </article>
       <article class="card photo-card rv" style="--i:2">
         <img src="assets/class-hiit.jpg" alt="A HIIT session in full swing on the gym floor" loading="lazy">
         <div class="photo-body">
           <span class="cat">HIIT · Fatima Noor</span>
-          <div class="row"><h3>HIIT Blast</h3><span class="price">12 spots left</span></div>
-          <p class="meta">Mon / Wed / Fri · 18:00 · Short, sharp intervals. Hard while it lasts, done in 30 minutes.</p>
+          <div class="row"><h3>HIIT Blast</h3><span class="price" data-spots-for="c-hiit">10 spots left</span></div>
+          <p class="meta">Mon / Wed / Fri · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>18:00 · Short, sharp intervals. Hard while it lasts, done in 30 minutes.</p>
         </div>
       </article>
     </div>
@@ -98,7 +100,7 @@
     <p class="lede rv" style="--i:2">Three coaches, 21 years between them. They write your programme, watch your form and notice when you stop showing up.</p>
     <div class="grid-3" style="margin-top: 2rem">
       <article class="card photo-card rv">
-        <img src="assets/trainer-ahmed.jpg" alt="Ahmed Raza coaching a lifter on the gym floor" loading="lazy">
+        <img src="assets/trainer-ahmed.jpg" alt="Ahmed Raza, strength coach, holding dumbbells on the gym floor" loading="lazy">
         <div class="photo-body">
           <span class="cat">Strength &amp; powerlifting</span>
           <div class="row"><h3>Ahmed Raza</h3><span class="price">8 years</span></div>
@@ -106,7 +108,7 @@
         </div>
       </article>
       <article class="card photo-card rv" style="--i:1">
-        <img src="assets/trainer-fatima.jpg" alt="Fatima Noor leading a conditioning session" loading="lazy">
+        <img src="assets/trainer-fatima.jpg" alt="Fatima Noor, HIIT and conditioning coach, standing on the gym floor" loading="lazy">
         <div class="photo-body">
           <span class="cat">HIIT &amp; conditioning</span>
           <div class="row"><h3>Fatima Noor</h3><span class="price">6 years</span></div>
@@ -114,7 +116,7 @@
         </div>
       </article>
       <article class="card photo-card rv" style="--i:2">
-        <img src="assets/trainer-bilal.jpg" alt="Bilal Hussain coaching a member through a lift" loading="lazy">
+        <img src="assets/trainer-bilal.jpg" alt="Bilal Hussain, bodybuilding coach, training with dumbbells" loading="lazy">
         <div class="photo-body">
           <span class="cat">Bodybuilding &amp; nutrition</span>
           <div class="row"><h3>Bilal Hussain</h3><span class="price">7 years</span></div>
@@ -136,9 +138,9 @@
         <p class="plan-price">Rs 3,000</p>
         <p class="plan-per">per month · 1 month</p>
         <ul>
-          <li>Full gym floor, all hours</li>
-          <li>All six weekly classes</li>
-          <li>Programme from your coach</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Full gym floor, all hours</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>All six weekly classes</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Programme from your coach</li>
         </ul>
         <a class="btn btn-dark" href="app.html">Join monthly</a>
       </article>
@@ -147,9 +149,9 @@
         <p class="plan-price">Rs 8,000</p>
         <p class="plan-per">per 3 months · Rs 2,667 a month</p>
         <ul>
-          <li>Everything in Monthly</li>
-          <li>Save Rs 1,000 over three months</li>
-          <li>Quarterly check-in with a coach</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Everything in Monthly</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Save Rs 1,000 over three months</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Quarterly check-in with a coach</li>
         </ul>
         <a class="btn btn-dark" href="app.html">Join quarterly</a>
       </article>
@@ -159,9 +161,9 @@
         <p class="plan-price">Rs 25,000</p>
         <p class="plan-per">per 12 months · Rs 2,083 a month</p>
         <ul>
-          <li>Everything in Quarterly</li>
-          <li>Save Rs 11,000 over the year</li>
-          <li>Nutrition plan from Bilal</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Everything in Quarterly</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Save Rs 11,000 over the year</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Nutrition plan from Bilal</li>
         </ul>
         <a class="btn btn-accent" href="app.html">Join annual</a>
       </article>
@@ -195,9 +197,9 @@
     <p class="eyebrow rv">How it works</p>
     <h2 class="rv" style="--i:1">Join. Train. Track.</h2>
     <div class="grid-3" style="margin-top: 2rem">
-      <div class="card rv"><div class="step-num">1</div><h3>Join</h3><p>Pick a plan at the desk or in the app. Monthly, quarterly or annual — every plan opens the whole gym.</p></div>
-      <div class="card rv" style="--i:1"><div class="step-num">2</div><h3>Train</h3><p>Book a class or walk in and lift. A coach writes your programme and checks your form on the floor.</p></div>
-      <div class="card rv" style="--i:2"><div class="step-num">3</div><h3>Track</h3><p>Every check-in is logged. You see your week at a glance, and the desk sees when your plan is running out.</p></div>
+      <div class="card rv"><div class="step-num">1</div><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Join</h3><p>Pick a plan at the desk or in the app. Monthly, quarterly or annual — every plan opens the whole gym.</p></div>
+      <div class="card rv" style="--i:1"><div class="step-num">2</div><h3><svg class="ic ic-stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.7 7v10M3.7 9.5v5M17.3 7v10M20.3 9.5v5M6.7 12h10.6"/></svg>Train</h3><p>Book a class or walk in and lift. A coach writes your programme and checks your form on the floor.</p></div>
+      <div class="card rv" style="--i:2"><div class="step-num">3</div><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>Track</h3><p>Every check-in is logged. You see your week at a glance, and the desk sees when your plan is running out.</p></div>
     </div>
   </div>
 </section>
@@ -216,7 +218,7 @@
   <div class="wrap">
     <div>
       <h3>IronWorks Fitness Club</h3>
-      <p>Jail Road, Sahiwal, Punjab<br>Mon–Sat 06:00–22:00 · Sun 08:00–12:00<br>0321-5550140</p>
+      <p><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 8.5c0 5.25 7 13 7 13s7-7.75 7-13C19 5.13 15.87 2 12 2zm0 9.5c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>Jail Road, Sahiwal, Punjab<br>Mon–Sat 06:00–22:00 · Sun 08:00–12:00<br><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>0321-5550140</p>
     </div>
     <div>
       <h3>For the gym</h3>

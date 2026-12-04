@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- Audit fix (2026-12-04): the seed data told lies and the pages
+  repeated them. Fixed: expired members no longer appear as checked
+  in or booked (check-ins now only happen on days the member's plan
+  was live; bookings only go to members whose plan is live today);
+  check-ins vary by day and time instead of all 07:30, 12 a day
+  (11–13 a day, 85 a week, mornings and evenings); bookings vary
+  per class (3, 1, 4, 2, 2, 3) instead of a flat 2. Member counts
+  come from one helper, `memberCounts` (26 active, 3 expiring,
+  7 expired, 36 total), and the "active members" KPI now counts
+  strictly active members instead of active + expiring. The hero's
+  "check-ins this week" and the featured class cards' spots left are
+  now live from the store instead of hard-coded, so a check-in or
+  booking in the app moves them. Real logo (`assets/logo.svg`,
+  dumbbell mark) replaces the clipped "IW" tile on all four pages;
+  inline SVG icon set on nav, hero stats, class/trainer cards, plan
+  lists, steps, app tabs/KPIs and footers; every page is reachable
+  from every other page (Timetable + Reports added to the landing
+  nav, Timetable to the app and reports navs). Trainer photos
+  replaced with verified single-trainer portraits (the old ones
+  showed two people sitting, two women, and a man doing push-ups);
+  timetable, app and reports pages each gain a photo banner. 4 new
+  tests pin the audit rules; 33 tests in total.
 - 2026-12-01 — Renewals & revenue report (`reports.html`, linked from the gym app nav): this month's revenue split by plan, renewals due within 7 days, the last 7 days of check-ins and bookings vs capacity per class, all from the same store as the gym app. New pure helpers in the store (`revenueByPlan`, `expiringMembers`), covered by 8 new tests.
 - Week timetable (`timetable.html`): the full week — 16 sessions across 7 days, each with its time, coach and spots left, live from the gym app, with today highlighted. The landing now links to it instead of sending everyone into the app. New pure functions in the store (`classDays`, `classesOnDay`, `weekTimetable`), covered by 4 new tests.
 
