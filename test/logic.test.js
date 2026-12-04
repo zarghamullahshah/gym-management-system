@@ -400,3 +400,35 @@ test('seed check-ins vary by day and by time, none of them flat', () => {
   assert.ok(hours.some((h) => h >= 17)); // after-work crowd
   assert.ok(hours.every((h) => (h >= 6 && h <= 10) || (h >= 17 && h <= 19)));
 });
+
+/* The "Open the gym app" pill rendered as an empty black pill live: the
+   .nav-links a colour rule outranked .btn-dark, so the label took the page
+   text colour instead of the pill's. The nav-specific rules must exist and
+   must come after the plain .nav-links a rule. */
+test('nav pill keeps its label colour', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');
+  assert.ok(css.includes('.nav-links a.btn-dark { color: var(--dark-ink); }'),
+    'nav dark pill label must be light on the dark pill');
+  assert.ok(css.includes('.nav-links a.btn-accent { color: var(--accent-ink); }'),
+    'nav accent pill label must be light on the accent pill');
+  const pillPos = css.indexOf('.nav-links a.btn-dark {');
+  const linksPos = css.indexOf('.nav-links a {');
+  assert.ok(pillPos > linksPos, 'pill rule must come after the plain nav-link rule');
+});
+
+/* Trainer portraits are portrait photos: the shared 4/3 landscape crop cut
+   Ahmed's eyes and forehead off. Trainer cards crop portrait instead. */
+test('trainer cards crop portrait with heads in frame', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');
+  assert.ok(css.includes('.trainer-card img { aspect-ratio: 3 / 4;'),
+    'trainer photos must crop portrait, not 4/3 landscape');
+  const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+  ['trainer-ahmed.jpg', 'trainer-fatima.jpg', 'trainer-bilal.jpg'].forEach((photo) => {
+    const imgPos = html.indexOf(photo);
+    const articlePos = html.lastIndexOf('<article', imgPos);
+    assert.ok(html.slice(articlePos, imgPos).includes('trainer-card'),
+      photo + ' must sit in a trainer-card article');
+  });
+});

@@ -98,6 +98,14 @@ img { max-width: 100%; display: block; }
   padding: 8px 12px; border-radius: 999px;
 }
 .nav-links a:hover { background: var(--surface-warm); }
+/* A button inside .nav-links must keep its own label colour: the
+   .nav-links a colour rule outranks .btn-dark/.btn-accent, so the label
+   took the page text colour instead of the pill's (the "Open the gym app"
+   pill read as an empty black pill). */
+.nav-links a.btn-dark { color: var(--dark-ink); }
+.nav-links a.btn-dark:hover { background: var(--dark); }
+.nav-links a.btn-accent { color: var(--accent-ink); }
+.nav-links a.btn-accent:hover { background: var(--accent-deep); }
 
 /* ---------- Inline SVG icons ----------
    .ic sits as a sibling of any span JS rewrites, never inside it, so
@@ -178,6 +186,10 @@ img { max-width: 100%; display: block; }
   transition: transform .45s var(--ease);
 }
 .photo-card:hover img { transform: scale(1.04); }
+/* Trainer portraits are portrait photos: a 4/3 landscape crop cut the
+   top of the head off (Ahmed's eyes and forehead). Trainer cards crop
+   portrait instead, favouring the top of the frame. */
+.trainer-card img { aspect-ratio: 3 / 4; object-position: center 12%; }
 .photo-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; }
 /* Title + spots-left share a row; let it wrap instead of squeezing
    the two onto one line, and keep "14 spots left" on one line. */

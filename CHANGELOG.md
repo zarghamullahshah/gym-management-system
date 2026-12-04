@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Live-check fixes (2026-12-05): the "Open the gym app" pill rendered as
+  an empty black pill — the `.nav-links a` colour rule outranked
+  `.btn-dark`, the same specificity bug as the barber pill; nav-specific
+  `.nav-links a.btn-dark` / `.btn-accent` rules now give the pill its own
+  label colour. Trainer portraits are portrait photos, so the shared 4/3
+  landscape crop cut Ahmed's eyes and forehead off; trainer cards now crop
+  3/4 portrait, favouring the top of the frame. Both pinned by tests
+  (35 passing).
 - Audit fix (2026-12-04): the seed data told lies and the pages
   repeated them. Fixed: expired members no longer appear as checked
   in or booked (check-ins now only happen on days the member's plan
