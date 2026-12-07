@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Hero honesty (2026-12-07): the landing claimed "36 members training
+  here" while 7 of the 36 are expired — the hero stat now shows the
+  live-member count (26 active, the same number the app's KPI shows)
+  and the no-JS fallback reads 26 too. Class counts now say one thing
+  everywhere: "6 class types · 16 sessions a week" on the landing,
+  timetable and app, instead of "6 classes a week" here and "16
+  coached sessions a week" there.
 - Nav completeness (2026-12-05): the audit asked for Timetable and
   Reports to be reachable from every page — the landing, app and
   timetable navs already had both, but the reports page had no

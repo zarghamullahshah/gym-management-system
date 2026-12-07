@@ -1,9 +1,9 @@
 /* IronWorks Fitness Club — landing page wiring.
    The class cards, trainer cards, prices and stats are in the HTML
    itself; this file only wires the live numbers: today's check-in
-   line, the week's check-in total, and the spots left on the three
-   featured classes — all read from the store, so a check-in or a
-   booking in the app moves them at once. */
+   line, the week's check-in total, the live-member count, and the
+   spots left on the three featured classes — all read from the
+   store, so a check-in or a booking in the app moves them at once. */
 'use strict';
 
 (function () {
@@ -27,6 +27,17 @@
     var total = weekCheckIns(state.checkIns, today);
     week.setAttribute('data-count', String(total));
     week.textContent = String(total);
+  }
+
+  /* Members training here — the live-member count, the same number
+     the app's KPI shows: strictly active members, expired ones
+     excluded. data-count is set before the counter animation in
+     common.js reads it (it animates on first view). */
+  var live = document.getElementById('live-members');
+  if (live) {
+    var active = memberCounts(state.members, today).active;
+    live.setAttribute('data-count', String(active));
+    live.textContent = String(active);
   }
 
   /* Spots left on the three featured class cards, live from the
