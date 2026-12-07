@@ -436,6 +436,19 @@ test('every page nav links to Timetable and Reports', () => {
   assert.ok(rp.includes('<a href="reports.html" aria-current="page">'));
 });
 
+/* The ≤860px rule hides every .nav-links a that is not a .btn, so a
+   page whose nav has no pill is brand-only on a phone — no way to
+   reach another page without going back. Every page nav must carry
+   at least one pill link. */
+test('every page nav keeps one pill link visible on phones', () => {
+  const fs = require('node:fs');
+  ['index.html', 'app.html', 'timetable.html', 'reports.html'].forEach((page) => {
+    const html = fs.readFileSync(__dirname + '/../' + page, 'utf8');
+    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+    assert.ok(/class="[^"]*\bbtn\b/.test(nav), page + ' nav has no pill link for phones');
+  });
+});
+
 /* The live check confirms these numbers on the landing page and in
    Reports: the per-day counts are pinned, not just the week total,
    so a seed change that keeps 85 but flattens the days still fails. */

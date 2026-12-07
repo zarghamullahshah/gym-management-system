@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Phone nav no longer dead-ends (2026-12-07): the ≤860px rule hides
+  every nav link that is not a button, so the app and reports pages
+  showed only the brand on a phone. Timetable is now a pill on the
+  app page and Gym app is a pill on the reports page, so every page
+  keeps one tappable destination beside the brand. Pinned by a test
+  that reads every page's nav.
 - Hero honesty (2026-12-07): the landing claimed "36 members training
   here" while 7 of the 36 are expired — the hero stat now shows the
   live-member count (26 active, the same number the app's KPI shows)
