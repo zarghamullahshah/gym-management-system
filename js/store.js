@@ -38,9 +38,9 @@ var CLASSES = [
   { id: 'c-strength', name: 'Strength Foundations', trainerId: 't-ahmed', days: 'Mon / Wed / Fri', time: '07:00', cap: 16, photo: 'assets/class-strength.jpg', desc: 'Barbell basics, taught properly: squat, bench, deadlift.' },
   { id: 'c-cardio', name: 'Cardio Burn', trainerId: 't-fatima', days: 'Tue / Thu', time: '07:00', cap: 20, photo: 'assets/class-cardio.jpg', desc: 'Forty-five minutes of steady work that leaves you buzzing.' },
   { id: 'c-hiit', name: 'HIIT Blast', trainerId: 't-fatima', days: 'Mon / Wed / Fri', time: '18:00', cap: 14, photo: 'assets/class-hiit.jpg', desc: 'Short, sharp intervals. Hard while it lasts, done in 30 minutes.' },
-  { id: 'c-ladies', name: 'Ladies Morning Batch', trainerId: 't-fatima', days: 'Mon–Sat', time: '09:00', cap: 18, photo: 'assets/class-cardio.jpg', desc: 'A women-only morning batch, coached by Fatima.' },
-  { id: 'c-power', name: 'Powerlifting Club', trainerId: 't-ahmed', days: 'Saturday', time: '17:00', cap: 12, photo: 'assets/class-strength.jpg', desc: 'For lifters chasing a bigger total, under Ahmed\'s eye.' },
-  { id: 'c-yoga', name: 'Yoga & Mobility', trainerId: 't-bilal', days: 'Sunday', time: '08:00', cap: 20, photo: 'assets/class-hiit.jpg', desc: 'Stretch, breathe and move well — the session your joints want.' }
+  { id: 'c-ladies', name: 'Ladies Morning Batch', trainerId: 't-fatima', days: 'Mon–Sat', time: '09:00', cap: 18, photo: 'assets/class-ladies.jpg', desc: 'A women-only morning batch, coached by Fatima.' },
+  { id: 'c-power', name: 'Powerlifting Club', trainerId: 't-ahmed', days: 'Saturday', time: '17:00', cap: 12, photo: 'assets/class-power.jpg', desc: 'For lifters chasing a bigger total, under Ahmed\'s eye.' },
+  { id: 'c-yoga', name: 'Yoga & Mobility', trainerId: 't-bilal', days: 'Sunday', time: '08:00', cap: 20, photo: 'assets/class-yoga.jpg', desc: 'Stretch, breathe and move well — the session your joints want.' }
 ];
 
 /* ================= Week timetable ================= */

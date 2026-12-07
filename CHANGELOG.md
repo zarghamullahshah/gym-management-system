@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Timetable booking link survives phones, and every class has its
+  own photo (2026-12-07): the ≤720px rule hid the "Book in the app
+  →" link exactly where a member would tap through — it now drops
+  to its own full-width line. The app Classes tab was text-only and
+  three classes shared another class's photo (Ladies → Cardio,
+  Powerlifting → Strength, Yoga → HIIT); each class card now shows
+  its photo, with three new Pexels photos (ladies group class
+  3775566, deadlift 841130, yoga class 18087454) uploaded to
+  `assets/` and credited. Tests 41/41.
 - Phone nav no longer dead-ends (2026-12-07): the ≤860px rule hides
   every nav link that is not a button, so the app and reports pages
   showed only the brand on a phone. Timetable is now a pill on the

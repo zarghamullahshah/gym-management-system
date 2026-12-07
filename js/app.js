@@ -200,14 +200,16 @@
         return '<div class="queue-item"><div><b>' + esc(m ? m.name : bk.memberId) + '</b> <span class="muted small">' +
           bk.memberId + '</span></div><button type="button" class="mini-btn" data-cancel="' + bk.id + '">Cancel</button></div>';
       }).join('') : '<p class="muted small">Nobody booked yet.</p>';
-      return '<article class="card class-card"><div class="row"><h3>' + esc(cls.name) + '</h3>' +
+      return '<article class="card photo-card class-card">' +
+        '<img src="' + esc(cls.photo) + '" alt="' + esc(cls.name) + ' class" loading="lazy">' +
+        '<div class="photo-body"><div class="row"><h3>' + esc(cls.name) + '</h3>' +
         '<span class="price">' + left + ' spots left</span></div>' +
         '<p class="meta">' + esc(cls.days) + ' · ' + IC_CLOCK + esc(cls.time) + ' · ' +
         IC_PERSON + esc(trainer ? trainer.name : '') + ' · cap ' + cls.cap + '</p>' +
         '<p class="meta">' + esc(cls.desc) + '</p>' +
         '<div class="book-row"><select data-book-select="' + cls.id + '" aria-label="Member to book">' + options +
         '</select><button type="button" class="mini-btn primary" data-book="' + cls.id + '">Book a spot</button></div>' +
-        '<div style="margin-top:12px">' + rows + '</div></article>';
+        '<div style="margin-top:12px">' + rows + '</div></div></article>';
     }).join('');
 
     box.querySelectorAll('[data-book]').forEach(function (b) {

@@ -410,6 +410,9 @@ footer a:hover { color: var(--dark-ink); }
 .tt-row a { font-size: .9rem; white-space: nowrap; }
 @media (max-width: 720px) {
   .tt-row { grid-template-columns: 56px 1fr auto; }
-  .tt-trainer, .tt-row a { display: none; }
+  .tt-trainer { display: none; }
+  /* The booking link drops to its own full-width line instead of
+     vanishing: at phone width it is exactly what a member taps. */
+  .tt-row a { grid-column: 1 / -1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }

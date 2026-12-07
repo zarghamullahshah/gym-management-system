@@ -490,3 +490,39 @@ test('trainer cards crop portrait with heads in frame', () => {
       photo + ' must sit in a trainer-card article');
   });
 });
+
+/* Timetable rows hid their "Book in the app →" link below 720px —
+   exactly where a member would tap through. The link now drops to
+   its own full-width line on phones; only the trainer name hides. */
+test('timetable booking link stays visible on phones', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');
+  const m = css.match(/@media \(max-width: 720px\) \{[\s\S]*?\n\}/);
+  assert.ok(m, '720px timetable rule missing');
+  assert.ok(m[0].includes('.tt-trainer { display: none; }'),
+    'trainer name should still hide on phones');
+  assert.ok(!m[0].includes('.tt-row a { display: none; }'),
+    'booking link must not be hidden on phones');
+  assert.ok(m[0].includes('.tt-row a { grid-column: 1 / -1;'),
+    'booking link should drop to its own full-width line');
+  const tt = fs.readFileSync(__dirname + '/../timetable.html', 'utf8');
+  assert.ok(tt.includes('Book in the app →'), 'timetable has no booking link');
+});
+
+/* Three classes shared another class's photo (Ladies → Cardio,
+   Powerlifting → Strength, Yoga → HIIT — wrong on its face). Every
+   class now has its own photo, and the app Classes tab shows it. */
+test('every class has its own photo, and the app shows it', () => {
+  const fs = require('node:fs');
+  const photos = S.CLASSES.map((c) => c.photo);
+  assert.equal(S.CLASSES.length, 6);
+  assert.equal(new Set(photos).size, 6, 'two classes share a photo: ' + photos.join(', '));
+  ['class-ladies.jpg', 'class-power.jpg', 'class-yoga.jpg'].forEach((f) => {
+    assert.ok(photos.includes('assets/' + f), 'no class uses ' + f);
+  });
+  const app = fs.readFileSync(__dirname + '/../js/app.js', 'utf8');
+  assert.ok(app.includes('class="card photo-card class-card"'),
+    'app class cards do not use the photo-card layout');
+  assert.ok(app.includes("'<img src=\"' + esc(cls.photo) + '\""),
+    'app class cards do not render the class photo');
+});
