@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Nav completeness (2026-12-05): the audit asked for Timetable and
+  Reports to be reachable from every page — the landing, app and
+  timetable navs already had both, but the reports page had no
+  Reports link of its own. It now links to itself with
+  `aria-current="page"`, matching the timetable's self-link. Pinned
+  by a static test that reads every page's `<nav>` block.
+- Seed check-ins pinned per day (2026-12-05): the varied seed
+  (13, 12, 11, 13, 13, 12, 11 check-ins across the last 7 days,
+  85 a week, 11 today, 79 distinct times, bookings 3, 1, 4, 2, 2, 3
+  per class) is now pinned day by day in a test, so a future seed
+  change that keeps the 85 total but flattens the days still fails.
+  The class-card title row is pinned too: it wraps, and "N spots
+  left" never splits across lines. 38 tests passing.
 - Live-check fixes (2026-12-05): the "Open the gym app" pill rendered as
   an empty black pill — the `.nav-links a` colour rule outranked
   `.btn-dark`, the same specificity bug as the barber pill; nav-specific

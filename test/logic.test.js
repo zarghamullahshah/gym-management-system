@@ -417,8 +417,53 @@ test('nav pill keeps its label colour', () => {
   assert.ok(pillPos > linksPos, 'pill rule must come after the plain nav-link rule');
 });
 
-/* Trainer portraits are portrait photos: the shared 4/3 landscape crop cut
-   Ahmed's eyes and forehead off. Trainer cards crop portrait instead. */
+/* Audit fix: every page's nav must reach Timetable and Reports — the
+   landing nav once had neither, the app nav had no Timetable, and the
+   reports nav had no Reports link (its own page). A page links to
+   itself with aria-current="page", like the timetable does. */
+test('every page nav links to Timetable and Reports', () => {
+  const fs = require('node:fs');
+  ['index.html', 'app.html', 'timetable.html', 'reports.html'].forEach((page) => {
+    const html = fs.readFileSync(__dirname + '/../' + page, 'utf8');
+    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+    assert.ok(nav.includes('href="timetable.html"'), page + ' nav must link to Timetable');
+    assert.ok(nav.includes('href="reports.html"'), page + ' nav must link to Reports');
+  });
+  /* Self-links carry aria-current, so the current page reads as such. */
+  const tt = fs.readFileSync(__dirname + '/../timetable.html', 'utf8');
+  assert.ok(tt.includes('<a href="timetable.html" aria-current="page">'));
+  const rp = fs.readFileSync(__dirname + '/../reports.html', 'utf8');
+  assert.ok(rp.includes('<a href="reports.html" aria-current="page">'));
+});
+
+/* The live check confirms these numbers on the landing page and in
+   Reports: the per-day counts are pinned, not just the week total,
+   so a seed change that keeps 85 but flattens the days still fails. */
+test('seed check-ins per day are pinned: 13, 12, 11, 13, 13, 12, 11', () => {
+  const st = S.seedState();
+  const today = S.todayStr();
+  const counts = [];
+  for (let d = 6; d >= 0; d--) counts.push(S.checkInsForDate(st.checkIns, S.addDaysStr(today, -d)).length);
+  assert.deepEqual(counts, [13, 12, 11, 13, 13, 12, 11]); // oldest day first
+  assert.equal(counts.reduce((a, b) => a + b, 0), 85);
+  assert.equal(counts[6], 11); // today
+});
+
+/* Audit minor: the class-card title and "spots left" wrapped awkwardly
+   on one line. The row now wraps and "N spots left" never splits. */
+test('class-card title row wraps and spots-left stays on one line', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');
+  assert.ok(css.includes('.photo-body .row { display: flex;'),
+    'class-card title row must be a flex row');
+  assert.ok(css.includes('flex-wrap: wrap;'), 'title row must wrap instead of squeezing');
+  assert.ok(css.includes('.photo-body .row .price { white-space: nowrap; }'),
+    '"N spots left" must stay on one line');
+  const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+  ['c-strength', 'c-cardio', 'c-hiit'].forEach((id) => {
+    assert.ok(html.includes('data-spots-for="' + id + '"'), id + ' card must carry its spots-left slot');
+  });
+});
 test('trainer cards crop portrait with heads in frame', () => {
   const fs = require('node:fs');
   const css = fs.readFileSync(__dirname + '/../css/main.css', 'utf8');

@@ -29,7 +29,7 @@ step, no dependencies — open it and run the front desk.
     across 7 days with live spots left and today highlighted.
   - **Payments** — record a payment (member, amount, method), this
     month's list and total.
-- **Reports** (`reports.html`, linked from the gym app nav) —
+- **Reports** (`reports.html`, linked from every page's nav) —
   renewals & revenue: this month's revenue split by plan, members
   whose plan ends within 7 days (soonest first), the last 7 days of
   check-ins as a bar list, and bookings vs capacity per class. Every
@@ -67,7 +67,10 @@ months, amounts that match no plan price) and the renewals list
 and the seed's three members due within 7 days). Four more pin the
 audit fixes: member counts add up (26 active, 3 expiring, 7 expired),
 no expired member is ever checked in or booked, and the seed
-check-ins vary by day and time. 33 tests in total.
+check-ins vary by day and time. Three more pin the nav (every page
+reaches Timetable and Reports), the per-day check-in counts
+(13, 12, 11, 13, 13, 12, 11 across the week) and the class-card
+title row (wraps, "N spots left" never splits). 38 tests in total.
 
 ## Structure
 
