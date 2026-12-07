@@ -19,6 +19,12 @@ sources are listed so the gym can check the licence.
   Pexels photo 40006615. Found via https://www.pexels.com/search/gym/
 - `class-hiit.jpg` — a HIIT session in full swing on the gym floor.
   Pexels photo 6389506. Found via https://www.pexels.com/search/gym/
+- `class-yoga.jpg` — a yoga class in session, forward fold on mats.
+  Pexels photo 18087454. Found via https://www.pexels.com/search/yoga%20class/
+- `class-ladies.jpg` — a women's group fitness class doing squats.
+  Pexels photo 3775566. Found via https://www.pexels.com/search/women%20fitness%20class/
+- `class-power.jpg` — a lifter mid-deadlift, hands on a loaded barbell.
+  Pexels photo 841130. Found via https://www.pexels.com/search/powerlifting/
 - `interior.jpg` — the training floor: racks, benches and open space.
   Pexels photo 40371849. Found via https://www.pexels.com/search/gym/
 - `equipment.jpg` — racks and free weights on the gym floor.
