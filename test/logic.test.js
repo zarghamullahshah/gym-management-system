@@ -190,9 +190,19 @@ test('seed state is consistent: members, plans, payments, check-ins, bookings', 
   assert.equal(st.members.length, 36);
   assert.ok(st.members.every((m) => m.planId && S.planById(m.planId)));
   assert.ok(st.members.every((m) => m.endDate > m.joinDate));
-  assert.equal(st.payments.length, 36);
+  assert.ok(st.payments.length > 36, 'renewal payments missing: ' + st.payments.length);
   assert.ok(st.payments.every((p) => p.amount === S.planById(S.memberById(st.members, p.memberId).planId).price));
-  assert.ok(st.payments.every((p) => p.date === S.memberById(st.members, p.memberId).joinDate));
+  /* Every payment falls on a billing date of its member (joining, then
+     each renewal), and no billing date up to today is missing one. */
+  st.members.forEach((m) => {
+    const plan = S.planById(m.planId);
+    const expected = [];
+    let k = 0;
+    let date = m.joinDate;
+    while (date <= today) { expected.push(date); k++; date = addMonths(m.joinDate, plan.months * k); }
+    const actual = st.payments.filter((p) => p.memberId === m.id).map((p) => p.date).sort();
+    assert.deepEqual(actual, expected, 'payments for ' + m.id + ' are not the billing dates');
+  });
   /* Statuses vary: some active, some expiring, some expired. */
   const statuses = st.members.map((m) => S.memberStatus(m, today));
   assert.ok(statuses.includes('active'));
@@ -526,3 +536,56 @@ test('every class has its own photo, and the app shows it', () => {
   assert.ok(app.includes("'<img src=\"' + esc(cls.photo) + '\""),
     'app class cards do not render the class photo');
 });
+
+/* The seed recorded one payment per member, at joining — so December
+   showed Rs 6,000 for a 36-member gym. Payments now run from joining
+   through every renewal since, so the month reads like a real one. */
+test('seed payments include every renewal, not just joining', () => {
+  const st = S.seedState();
+  assert.ok(st.payments.length > 36, 'no renewal payments seeded: ' + st.payments.length);
+  // Mahnoor Asif: monthly, joined 65 days ago — joining + 2 renewals.
+  const mahnoor = st.members.find((m) => m.name === 'Mahnoor Asif');
+  const hers = st.payments.filter((p) => p.memberId === mahnoor.id);
+  assert.equal(hers.length, 3, 'Mahnoor should have 3 payments, has ' + hers.length);
+  assert.ok(hers.every((p) => p.amount === 3000), 'renewal amounts are not the plan price');
+  // Imran Sheikh: annual, joined 350 days ago — no renewal due yet.
+  const imran = st.members.find((m) => m.name === 'Imran Sheikh');
+  assert.equal(st.payments.filter((p) => p.memberId === imran.id).length, 1);
+  // Every payment is dated on a billing date of its member.
+  st.payments.forEach((p) => {
+    const m = st.members.find((x) => x.id === p.memberId);
+    assert.ok(p.date >= m.joinDate && p.date <= S.todayStr(), 'payment outside member lifetime: ' + p.date);
+  });
+});
+
+/* "First session free" was a promise with no path: joining charged
+   the plan price at once. A trial member pays nothing for 7 days and
+   converts to the paid plan from the desk. */
+test('a free trial costs nothing and converts to the paid plan', () => {
+  const st = S.seedState();
+  const today = S.todayStr();
+  const res = S.addMember(st.members, { name: 'Trial Person', phone: '0300-0000000', planId: 'monthly', trial: true }, today);
+  assert.ok(res.member.trial, 'trial flag missing');
+  assert.equal(res.member.endDate, '2026-12-16'.slice(0, 0) + addDays(today, 7), 'trial should end 7 days after joining');
+  const converted = S.convertTrial(res.members, res.member.id, today);
+  const m = converted.find((x) => x.id === res.member.id);
+  assert.ok(!m.trial, 'trial flag still set after converting');
+  assert.equal(m.endDate, addMonths(today, 1), 'paid plan should run a month from conversion');
+  // Converting a non-trial member changes nothing.
+  const untouched = S.convertTrial(st.members, st.members[0].id, today);
+  assert.deepEqual(untouched, st.members);
+});
+
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function addMonths(dateStr, months) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const day = d.getDate();
+  d.setMonth(d.getMonth() + months);
+  if (d.getDate() < day) d.setDate(0);
+  return d.toISOString().slice(0, 10);
+}

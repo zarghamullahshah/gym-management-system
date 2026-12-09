@@ -284,6 +284,8 @@ img { max-width: 100%; display: block; }
 }
 .field { margin-bottom: 18px; }
 .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .95rem; }
+.check-row { display: flex !important; align-items: center; gap: 8px; margin-bottom: 0 !important; cursor: pointer; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--accent-deep); flex: none; }
 .field input, .field select, .field textarea {
   width: 100%; font: inherit; padding: 11px 13px; border-radius: 10px;
   border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Revenue counts renewals now, and "First session free" is a real
+  trial (2026-12-09): the seed recorded one payment per member at
+  joining, so December showed Rs 6,000 for a 36-member gym. Every
+  member's payments now run from joining through each renewal, so
+  the Reports page reads like a real month. The landing's free
+  session is no longer just a promise: the add-member form has a
+  trial box — 7 days, no payment today — and the desk converts a
+  trial to the paid plan from the members table.
 - Timetable booking link survives phones, and every class has its
   own photo (2026-12-07): the ≤720px rule hid the "Book in the app
   →" link exactly where a member would tap through — it now drops

@@ -76,10 +76,12 @@
         : st === 'expiring' ? left + (left === 1 ? ' day' : ' days') + ' left'
         : left + (left === 1 ? ' day' : ' days') + ' left';
       return '<tr><td><b>' + m.id + '</b></td><td>' + esc(m.name) + '</td><td>' + esc(m.phone) +
-        '</td><td>' + (plan ? plan.name : m.planId) + '</td><td>' + m.joinDate +
+        '</td><td>' + (plan ? plan.name : m.planId) + (m.trial ? ' <span class="status">Trial</span>' : '') + '</td><td>' + m.joinDate +
         '</td><td>' + m.endDate + '<br><span class="muted small">' + leftText + '</span></td>' +
         '<td><span class="status ' + st + '">' + st + '</span></td>' +
-        '<td><button type="button" class="mini-btn primary" data-renew="' + m.id + '">Renew</button> ' +
+        '<td>' + (m.trial
+          ? '<button type="button" class="mini-btn primary" data-convert="' + m.id + '">Convert to paid</button> '
+          : '<button type="button" class="mini-btn primary" data-renew="' + m.id + '">Renew</button> ') +
         '<button type="button" class="mini-btn" data-del="' + m.id + '">Delete</button></td></tr>';
     }).join('') : '<tr><td colspan="8" class="muted">No members match that search.</td></tr>';
 
@@ -96,6 +98,21 @@
         save();
         render();
         showToast(m.name + ' renewed — ' + formatRs(planById(m.planId).price) + ' taken.');
+      });
+    });
+    body.querySelectorAll('[data-convert]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-convert');
+        var m = memberById(state.members, id);
+        if (!m) return;
+        state.members = convertTrial(state.members, id, today);
+        /* Converting takes the plan price on the spot, in cash at the desk. */
+        state.payments = recordPayment(state.payments, {
+          memberId: id, date: today, amount: planById(m.planId).price, method: 'cash'
+        });
+        save();
+        render();
+        showToast(m.name + ' is now on the ' + planById(m.planId).name + ' plan — ' + formatRs(planById(m.planId).price) + ' taken.');
       });
     });
     body.querySelectorAll('[data-del]').forEach(function (b) {
@@ -116,17 +133,36 @@
 
   memberSearch.addEventListener('input', renderMembers);
 
+  /* The trial box changes what the join button does, so its label
+     follows the box: a trial takes nothing today. */
+  var trialBox = document.getElementById('new-trial');
+  var joinBtn = document.querySelector('#add-member-form button[type="submit"]');
+  if (trialBox && joinBtn) {
+    trialBox.addEventListener('change', function () {
+      joinBtn.textContent = trialBox.checked ? 'Start free trial' : 'Add member & take payment';
+    });
+  }
+
   document.getElementById('add-member-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = document.getElementById('new-name').value.trim();
     var phone = document.getElementById('new-phone').value.trim();
     var planId = document.getElementById('new-plan').value;
     var method = document.getElementById('new-method').value;
+    var trial = trialBox ? trialBox.checked : false;
     if (!name) { showToast('Give the member a name.'); return; }
     if (!phone) { showToast('Add a phone number so the desk can reach them.'); return; }
-    var res = addMember(state.members, { name: name, phone: phone, planId: planId }, today);
+    var res = addMember(state.members, { name: name, phone: phone, planId: planId, trial: trial }, today);
     if (!res.member) { showToast('That plan does not exist.'); return; }
     state.members = res.members;
+    if (trial) {
+      save();
+      e.target.reset();
+      if (joinBtn) joinBtn.textContent = 'Add member & take payment';
+      render();
+      showToast(res.member.name + ' is on a free trial (' + res.member.id + ') — first session on us, 7 days to use it.');
+      return;
+    }
     state.payments = recordPayment(state.payments, {
       memberId: res.member.id, date: today,
       amount: planById(planId).price, method: method

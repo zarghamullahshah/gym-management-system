@@ -168,7 +168,10 @@ function nextMemberId(members) {
 }
 
 /* Add a member. Join date is today; end date is join + plan months.
-   Returns { members, member } — the original array is untouched. */
+   With input.trial the first session is free: the member gets 7 days
+   to use it, no payment is due, and the trial flag marks them until
+   they convert. Returns { members, member } — the original array is
+   untouched. */
 function addMember(members, input, today) {
   var day = today || todayStr();
   var plan = planById(input.planId);
@@ -179,9 +182,24 @@ function addMember(members, input, today) {
     phone: String(input.phone || '').trim(),
     planId: plan.id,
     joinDate: day,
-    endDate: addMonthsStr(day, plan.months)
+    endDate: input.trial ? addDaysStr(day, 7) : addMonthsStr(day, plan.months)
   };
+  if (input.trial) member.trial = true;
   return { members: members.concat([member]), member: member };
+}
+
+/* Turn a free trial into a paid membership: the paid plan starts
+   today and the trial flag comes off. The caller records the payment. */
+function convertTrial(members, id, today) {
+  var day = today || todayStr();
+  return members.map(function (m) {
+    if (m.id !== id || !m.trial) return m;
+    var plan = planById(m.planId);
+    if (!plan) return m;
+    var out = Object.assign({}, m, { endDate: addMonthsStr(day, plan.months) });
+    delete out.trial;
+    return out;
+  });
 }
 
 /* Renew a membership by its plan length. An active member extends
@@ -389,14 +407,25 @@ function seedState() {
     };
   });
 
-  /* One payment per member, taken when they joined. */
-  var payments = members.map(function (m, i) {
-    return {
-      id: 'py-seed-' + m.id,
-      memberId: m.id, date: m.joinDate,
-      amount: planById(m.planId).price,
-      method: PAYMENT_METHODS[i % PAYMENT_METHODS.length]
-    };
+  /* A payment every time a member's plan comes due: at joining, then
+     on each renewal since. One payment per member left December at
+     Rs 6,000 for a 36-member gym; with renewals the month reads like
+     a real one. */
+  var payments = [];
+  members.forEach(function (m, i) {
+    var plan = planById(m.planId);
+    var k = 0;
+    var date = m.joinDate;
+    while (date <= today) {
+      payments.push({
+        id: 'py-seed-' + m.id + '-' + k,
+        memberId: m.id, date: date,
+        amount: plan.price,
+        method: PAYMENT_METHODS[(i + k) % PAYMENT_METHODS.length]
+      });
+      k++;
+      date = addMonthsStr(m.joinDate, plan.months * k);
+    }
   });
 
   /* Check-ins for the past 7 days, only on days the member's plan
@@ -480,7 +509,7 @@ if (typeof module !== 'undefined' && module.exports) {
     timeNowStr: timeNowStr, formatRs: formatRs,
     daysLeft: daysLeft, memberStatus: memberStatus, memberCounts: memberCounts,
     memberById: memberById, nextMemberId: nextMemberId,
-    addMember: addMember, renewMember: renewMember, removeMember: removeMember,
+    addMember: addMember, renewMember: renewMember, convertTrial: convertTrial, removeMember: removeMember,
     hasCheckedIn: hasCheckedIn, checkIn: checkIn,
     checkInsForDate: checkInsForDate, todayCheckIns: todayCheckIns, weekCheckIns: weekCheckIns,
     monthRevenue: monthRevenue, monthPayments: monthPayments, recordPayment: recordPayment,
