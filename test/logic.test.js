@@ -589,3 +589,23 @@ function addMonths(dateStr, months) {
   if (d.getDate() < day) d.setDate(0);
   return d.toISOString().slice(0, 10);
 }
+
+/* Add-member took any non-empty phone, so a mistyped number lived in
+   the member list. Numbers are now normalised to 03XX-XXXXXXX at the
+   desk, and anything that is not a Pakistani mobile is rejected. */
+test('phone numbers normalise to 03XX-XXXXXXX, mistyped ones are rejected', () => {
+  assert.equal(S.normalizePhone('0321-4567890'), '0321-4567890');
+  assert.equal(S.normalizePhone('03214567890'), '0321-4567890');
+  assert.equal(S.normalizePhone('3214567890'), '0321-4567890');
+  assert.equal(S.normalizePhone('+92 321 4567890'), '0321-4567890');
+  assert.equal(S.normalizePhone('923214567890'), '0321-4567890');
+  assert.equal(S.normalizePhone('0321 456 7890'), '0321-4567890');
+  assert.equal(S.normalizePhone(''), null);
+  assert.equal(S.normalizePhone('123'), null);
+  assert.equal(S.normalizePhone('042-1234567'), null);
+  assert.equal(S.normalizePhone('0321-456789'), null);
+  assert.ok(S.isValidPhone('0321-4567890'));
+  assert.ok(!S.isValidPhone('call me'));
+  const res = S.addMember([], { name: 'Normalised', phone: '3214567890', planId: 'monthly' }, '2026-12-09');
+  assert.equal(res.member.phone, '0321-4567890');
+});

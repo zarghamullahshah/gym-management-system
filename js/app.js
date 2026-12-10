@@ -152,7 +152,9 @@
     var trial = trialBox ? trialBox.checked : false;
     if (!name) { showToast('Give the member a name.'); return; }
     if (!phone) { showToast('Add a phone number so the desk can reach them.'); return; }
-    var res = addMember(state.members, { name: name, phone: phone, planId: planId, trial: trial }, today);
+    var normPhone = normalizePhone(phone);
+    if (!normPhone) { showToast('That phone number does not look right — use an 03XX-XXXXXXX mobile number.'); return; }
+    var res = addMember(state.members, { name: name, phone: normPhone, planId: planId, trial: trial }, today);
     if (!res.member) { showToast('That plan does not exist.'); return; }
     state.members = res.members;
     if (trial) {

@@ -139,6 +139,21 @@ function timeNowStr() {
 
 function formatRs(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
 
+/* Pakistani mobile numbers, one shape in, one shape out: 03XX-XXXXXXX.
+   Accepts the usual typing variants — +92 321…, 321…, 0321… — and
+   rejects everything else (landlines, short numbers, letters) with null.
+   Same rule the café order form uses, so a mistyped number is caught
+   at the desk instead of living in the member list. */
+function normalizePhone(raw) {
+  var digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.slice(0, 2) === '92') digits = '0' + digits.slice(2);
+  if (digits.length === 10 && digits.charAt(0) === '3') digits = '0' + digits;
+  if (digits.length !== 11 || digits.slice(0, 2) !== '03') return null;
+  return digits.slice(0, 4) + '-' + digits.slice(4);
+}
+
+function isValidPhone(raw) { return normalizePhone(raw) !== null; }
+
 /* ================= Pure logic (unit-tested) ================= */
 
 /* Days left on a membership. Negative means expired. */
@@ -179,7 +194,7 @@ function addMember(members, input, today) {
   var member = {
     id: nextMemberId(members),
     name: String(input.name || '').trim(),
-    phone: String(input.phone || '').trim(),
+    phone: normalizePhone(input.phone) || String(input.phone || '').trim(),
     planId: plan.id,
     joinDate: day,
     endDate: input.trial ? addDaysStr(day, 7) : addMonthsStr(day, plan.months)
@@ -506,7 +521,7 @@ if (typeof module !== 'undefined' && module.exports) {
     planById: planById, trainerById: trainerById, classById: classById,
     parseDate: parseDate, fmtDate: fmtDate, todayStr: todayStr,
     addDaysStr: addDaysStr, addMonthsStr: addMonthsStr, daysBetween: daysBetween,
-    timeNowStr: timeNowStr, formatRs: formatRs,
+    timeNowStr: timeNowStr, formatRs: formatRs, normalizePhone: normalizePhone, isValidPhone: isValidPhone,
     daysLeft: daysLeft, memberStatus: memberStatus, memberCounts: memberCounts,
     memberById: memberById, nextMemberId: nextMemberId,
     addMember: addMember, renewMember: renewMember, convertTrial: convertTrial, removeMember: removeMember,

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Phone numbers are validated at the desk (2026-12-09): add-member
+  took any non-empty phone, so a mistyped number lived in the member
+  list. Numbers now normalise to 03XX-XXXXXXX (the café's rule — it
+  accepts +92, bare and spaced variants) and anything that is not a
+  Pakistani mobile is rejected with a message.
 - Revenue counts renewals now, and "First session free" is a real
   trial (2026-12-09): the seed recorded one payment per member at
   joining, so December showed Rs 6,000 for a 36-member gym. Every
